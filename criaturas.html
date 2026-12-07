@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOULLESS RPG v4 (01/12/26) — Criador & Ficha de Criaturas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-950: #06070a;
+      --bg-900: #0b0d12;
+      --bg-850: #12151e;
+      --bg-800: #191d29;
+      --bg-700: #242a3a;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --soul-300: #c4b5fd;
+      --soul-400: #a78bfa;
+      --soul-500: #8b5cf6;
+      --soul-600: #7c3aed;
+      --soul-950: #1e1035;
+      --crimson-300: #fca5a5;
+      --crimson-400: #f87171;
+      --crimson-500: #ef4444;
+      --crimson-600: #dc2626;
+      --crimson-950: #350a0a;
+      --emerald-300: #6ee7b7;
+      --emerald-400: #34d399;
+      --emerald-950: #06281e;
+      --gold-300: #fde68a;
+      --gold-400: #fbbf24;
+      --gold-500: #d97706;
+      --sky-300: #7dd3fc;
+      --sky-400: #38bdf8;
+      --sky-950: #082436;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-900);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 5rem;
+      line-height: 1.45;
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(139, 92, 246, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 88% 10%, rgba(220, 38, 38, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 94%, rgba(16, 185, 129, 0.06) 0%, transparent 50%);
+    }
+
+    .font-display { font-family: 'Cinzel', serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-900); }
+    ::-webkit-scrollbar-thumb { background: var(--bg-700); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--soul-500); }
+
+    /* HEADER STICKY & HUD */
+    header.top-hud {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 18, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .header-inner {
+      padding: 0.7rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-icon {
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, var(--crimson-600), var(--soul-600), var(--bg-950));
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.3);
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .badge-v4 {
+      font-size: 0.65rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 0.35rem;
+      background: rgba(220, 38, 38, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: var(--crimson-300);
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* HUD STATS BAR */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .hud-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 1100px) {
+      .hud-grid { grid-template-columns: 1.35fr 1.35fr 0.85fr 0.85fr 1fr 1fr; }
+    }
+
+    .hud-card {
+      background: var(--bg-850);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.45rem 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .hud-card.pr-card { border-color: rgba(239, 68, 68, 0.4); }
+    .hud-card.pl-card { border-color: rgba(139, 92, 246, 0.45); }
+    .hud-card.ph-card { border-color: rgba(251, 191, 36, 0.35); }
+    .hud-card.xp-card { border-color: rgba(52, 211, 153, 0.35); }
+
+    .hud-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hud-val {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .hud-mini-btns {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    /* BOTÕES & INPUTS */
+    button, .btn-label {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 0.6rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-800);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.38rem 0.65rem;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+    }
+
+    button:hover, .btn-label:hover {
+      background: var(--bg-700);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-xs { padding: 0.2rem 0.45rem; font-size: 0.68rem; border-radius: 0.45rem; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--soul-600), #5b21b6);
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.12); }
+
+    .btn-crimson {
+      background: linear-gradient(135deg, var(--crimson-600), #991b1b);
+      border-color: rgba(252, 165, 165, 0.45);
+      color: #fff;
+    }
+    .btn-crimson:hover { filter: brightness(1.12); }
+
+    .btn-emerald {
+      background: rgba(6, 40, 30, 0.9);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--emerald-300);
+    }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.25); }
+
+    .btn-gold {
+      background: rgba(120, 53, 15, 0.45);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--gold-300);
+    }
+    .btn-gold:hover { background: rgba(217, 119, 6, 0.3); }
+
+    input[type="text"], input[type="number"], select, textarea {
+      background: var(--bg-900);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.6rem;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      padding: 0.42rem 0.6rem;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--soul-400);
+    }
+
+    /* LAYOUT PRINCIPAL */
+    main.workspace {
+      padding-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .panel {
+      background: var(--bg-850);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.1rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+    @media (min-width: 1024px) {
+      .grid-12 { grid-template-columns: repeat(12, 1fr); }
+      .col-4 { grid-column: span 4; }
+      .col-5 { grid-column: span 5; }
+      .col-6 { grid-column: span 6; }
+      .col-7 { grid-column: span 7; }
+      .col-8 { grid-column: span 8; }
+      .col-12 { grid-column: span 12; }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    /* TABS */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.75rem;
+      font-size: 0.78rem;
+      background: var(--bg-850);
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.34), rgba(139, 92, 246, 0.34));
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.25);
+    }
+
+    .tab-content { display: none; flex-direction: column; gap: 1.15rem; }
+    .tab-content.active { display: flex; }
+
+    /* PROGRESS BARS */
+    .bar-track {
+      width: 100%;
+      height: 0.45rem;
+      background: var(--bg-950);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.4rem;
+    }
+    .bar-fill-pr { height: 100%; background: linear-gradient(90deg, #b91c1c, #ef4444); transition: width 0.2s; }
+    .bar-fill-pl { height: 100%; background: linear-gradient(90deg, #6d28d9, #a78bfa); transition: width 0.2s; }
+
+    /* CARDS INTERNOS */
+    .sub-box {
+      background: var(--bg-900);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-900);
+    }
+
+    /* SKILLS GRID */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+    }
+    @media (min-width: 640px) { .skills-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .skills-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .skill-item {
+      background: var(--bg-900);
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+      padding: 0.55rem 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .skill-item.trained { border-color: rgba(167, 139, 250, 0.42); }
+
+    /* ABILITIES CATALOG */
+    .abilities-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 768px) { .abilities-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1120px) { .abilities-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .ability-card {
+      background: var(--bg-900);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .ability-card.selected-std {
+      border-color: rgba(167, 139, 250, 0.65);
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.09), var(--bg-900));
+    }
+    .ability-card.selected-esp {
+      border-color: rgba(251, 191, 36, 0.75);
+      background: linear-gradient(180deg, rgba(217, 119, 6, 0.13), var(--bg-900));
+    }
+
+    /* BESTIARY LIST */
+    .bestiary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 768px) { .bestiary-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1100px) { .bestiary-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 60;
+      background: var(--bg-800);
+      border: 1px solid rgba(167, 139, 250, 0.55);
+      color: #fff;
+      padding: 0.7rem 1rem;
+      border-radius: 0.85rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      max-width: 26rem;
+      transform: translateY(140%);
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* PRINT */
+    @media print {
+      body { background: #fff !important; color: #111 !important; padding: 0; }
+      header.top-hud, .no-print, .tabs-bar { display: none !important; }
+      .panel, .sub-box, .ability-card, .skill-item {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .tab-content { display: flex !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOAST -->
+  <div id="toast">
+    <span id="toast-icon" style="font-size:1.1rem;">👁️</span>
+    <span id="toast-msg">Ação executada</span>
+  </div>
+
+  <!-- HUD SUPERIOR FIXO -->
+  <header class="top-hud">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">👁️</div>
+          <div>
+            <div class="brand-title font-display">
+              SOULLESS <span style="color:var(--crimson-400);">CRIATURAS</span>
+              <span class="badge-v4 font-mono">v4 • 01/12/26</span>
+            </div>
+            <div class="brand-sub">Criador, Bestiário & Combate Automatizado (pp. 41–45, 50) • Autor “AM”</div>
+          </div>
+        </div>
+
+        <div class="toolbar no-print">
+          <button onclick="saveToBestiary()" class="btn-primary">📌 Salvar no Bestiário</button>
+          <button onclick="copyStatblockText()">📋 Copiar Statblock</button>
+          <button onclick="exportCreatureJSON()">💾 Exportar JSON</button>
+          <label class="btn-label">
+            📂 Importar
+            <input type="file" accept=".json" style="display:none;" onchange="importCreatureJSON(event)" />
+          </label>
+          <button onclick="window.print()">🖨️ Imprimir</button>
+          <button onclick="resetCreature()" class="btn-crimson">Nova Criatura</button>
+        </div>
+      </div>
+
+      <!-- HUD DE COMBATE DA CRIATURA -->
+      <div class="hud-grid font-mono">
+        <!-- PR -->
+        <div class="hud-card pr-card">
+          <div>
+            <div class="hud-label" style="color:var(--crimson-400);">Resistência (PR)</div>
+            <div class="hud-val"><span id="hud-pr">12</span> / <span id="hud-max-pr">12</span></div>
+          </div>
+          <div class="hud-mini-btns no-print">
+            <button class="btn-xs" onclick="adjustPool('pr', -5)">-5</button>
+            <button class="btn-xs" onclick="adjustPool('pr', -1)">-1</button>
+            <button class="btn-xs" onclick="adjustPool('pr', 1)">+1</button>
+          </div>
+        </div>
+
+        <!-- PL -->
+        <div class="hud-card pl-card">
+          <div>
+            <div class="hud-label" style="color:var(--soul-300);">Pontos Loucura (PL)</div>
+            <div class="hud-val"><span id="hud-pl">10</span> / <span id="hud-max-pl">10</span></div>
+          </div>
+          <div class="hud-mini-btns no-print">
+            <button class="btn-xs" onclick="adjustPool('pl', -5)">-5</button>
+            <button class="btn-xs" onclick="adjustPool('pl', -1)">-1</button>
+            <button class="btn-xs" onclick="adjustPool('pl', 5)">+5</button>
+          </div>
+        </div>
+
+        <!-- DEFESA -->
+        <div class="hud-card">
+          <div>
+            <div class="hud-label" style="color:var(--text-muted);">Defesa Física</div>
+            <div class="hud-val" style="color:var(--emerald-400);" id="hud-def">0</div>
+          </div>
+          <span style="font-size:0.65rem; color:var(--text-dim);">⌊ND/3⌋+For+Fís</span>
+        </div>
+
+        <!-- DESLOCAMENTO -->
+        <div class="hud-card">
+          <div>
+            <div class="hud-label" style="color:var(--text-muted);">Deslocamento</div>
+            <div class="hud-val"><span id="hud-speed">2m</span> <span style="font-size:0.7rem; color:var(--text-muted);" id="hud-squares">(1q)</span></div>
+          </div>
+        </div>
+
+        <!-- PRESENÇA HORRIPILANTE -->
+        <div class="hud-card ph-card">
+          <div>
+            <div class="hud-label" style="color:var(--gold-300);">Pres. Horripilante</div>
+            <div class="hud-val" style="font-size:0.78rem;"><span id="hud-ph-dmg">1d4+0</span> • <span style="color:var(--gold-300);" id="hud-ph-dt">DT 5</span></div>
+          </div>
+          <button class="btn-xs btn-gold no-print" onclick="rollHorrifyingPresence()" title="Rolar Dano Mental de Presença Horripilante">🎲</button>
+        </div>
+
+        <!-- XP ADQUIRIDO -->
+        <div class="hud-card xp-card">
+          <div>
+            <div class="hud-label" style="color:var(--emerald-300);">XP (v4)</div>
+            <div class="hud-val" style="font-size:0.78rem;" id="hud-xp-formula">1d4 + 1</div>
+          </div>
+          <button class="btn-xs btn-emerald no-print" onclick="rollCreatureXP()" title="Rolar XP Adquirido">🎲</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container workspace">
+
+    <!-- IDENTIFICAÇÃO, ND (1-30) & CALCULADORA DE ND DO GRUPO -->
+    <section class="panel">
+      <div class="grid-12">
+        <!-- Identidade & ND (8 cols) -->
+        <div class="col-8" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div style="display:grid; grid-template-columns: 2fr 1.2fr 0.8fr; gap:0.65rem;">
+            <div>
+              <label class="field-label">Nome da Criatura / Entidade</label>
+              <input type="text" id="cr-name" placeholder="Ex: Espreitador dos Trilhos" oninput="saveCurrentState()" />
+            </div>
+            <div>
+              <label class="field-label">Arquétipo / Natureza</label>
+              <input type="text" id="cr-type" placeholder="Ex: Aberração da Névoa" oninput="saveCurrentState()" />
+            </div>
+            <div>
+              <label class="field-label" style="color:var(--crimson-300);">ND (1 a 30)</label>
+              <input type="number" id="cr-nd" min="1" max="30" value="1" onchange="onNDChange()" class="font-mono" style="font-weight:700; color:var(--crimson-300);" />
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;" class="sub-box">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+              <span class="pill font-mono" id="badge-tier">Faixa ND 1–10</span>
+              <span class="pill font-mono" id="badge-attr-pts" style="border-color:rgba(167,139,250,0.45); color:var(--soul-300);">Pts Atributo (⌊ND/3⌋+2): 0 / 2</span>
+              <span class="pill font-mono" id="badge-skill-pts" style="border-color:rgba(52,211,153,0.45); color:var(--emerald-300);">Pts Perícia (ND+5): 0 / 6</span>
+              <span class="pill font-mono" id="badge-hab-cap" style="border-color:rgba(251,191,36,0.45); color:var(--gold-300);">Habilidades (Valor Poder): 0 / 0</span>
+            </div>
+            <label style="display:flex; align-items:center; gap:0.35rem; font-size:0.72rem; color:var(--gold-300); cursor:pointer;" class="no-print">
+              <input type="checkbox" id="cr-half-cost" onchange="toggleHalfCost()" />
+              Economia de Energia (½ custo PL)
+            </label>
+          </div>
+        </div>
+
+        <!-- Calculadora de ND de Grupo (p. 41) (4 cols) -->
+        <div class="col-4 sub-box" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.5rem;">
+          <div>
+            <div class="field-label" style="color:var(--soul-300);">⚖️ Balanceamento de Grupo (p. 41)</div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">ND = Soma dos níveis dos jogadores ÷ 4</div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:0.35rem;">
+            <input type="number" id="grp-p1" min="0" max="20" value="1" oninput="calcPartyND()" class="font-mono" title="Jogador 1" />
+            <input type="number" id="grp-p2" min="0" max="20" value="1" oninput="calcPartyND()" class="font-mono" title="Jogador 2" />
+            <input type="number" id="grp-p3" min="0" max="20" value="1" oninput="calcPartyND()" class="font-mono" title="Jogador 3" />
+            <input type="number" id="grp-p4" min="0" max="20" value="1" oninput="calcPartyND()" class="font-mono" title="Jogador 4" />
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <span class="font-mono" style="font-size:0.74rem;">ND Sugerido: <strong id="grp-nd-out" style="color:#fff;">1</strong></span>
+            <button class="btn-xs btn-primary no-print" onclick="applyPartyND()">Aplicar ND</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVEGAÇÃO POR ABAS -->
+    <nav class="tabs-bar no-print">
+      <button class="tab-btn active" id="tab-btn-combat" onclick="switchTab('combat')">⚔️ Atributos, Status & Combate</button>
+      <button class="tab-btn" id="tab-btn-abilities" onclick="switchTab('abilities')">👁️ Habilidades de Criatura (15)</button>
+      <button class="tab-btn" id="tab-btn-skills" onclick="switchTab('skills')">🎲 Perícias (19) & Rolador</button>
+      <button class="tab-btn" id="tab-btn-bestiary" onclick="switchTab('bestiary')">📜 Bestiário Local & Statblock</button>
+    </nav>
+
+    <!-- ======================================================================= -->
+    <!-- ABA 1: ATRIBUTOS, STATUS & COMBATE -->
+    <!-- ======================================================================= -->
+    <section class="tab-content active" id="tab-combat">
+      <div class="grid-12">
+        <!-- ATRIBUTOS DA CRIATURA (p. 41) (5 cols) -->
+        <div class="panel col-5" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title font-display">ATRIBUTOS DA CRIATURA (p. 41)</h2>
+              <div style="font-size:0.68rem; color:var(--text-muted);">Base d4 (0) • Distribuir: <code>⌊ND ÷ 3⌋ + 2</code> passos (v4)</div>
+            </div>
+            <span class="pill font-mono" id="attr-pts-pill">0 / 2 pts</span>
+          </div>
+
+          <div id="cr-attributes-box" style="display:flex; flex-direction:column; gap:0.6rem;"></div>
+
+          <div class="sub-box" style="font-size:0.7rem; color:var(--text-muted); line-height:1.5;">
+            <div><strong style="color:var(--crimson-300);">• Forma:</strong> Substitui <em>Corpo</em>. Define Defesa Física, Deslocamento e multiplicador de PR.</div>
+            <div><strong style="color:var(--sky-300);">• Presença:</strong> Substitui <em>Social e Mente</em>. Soma nos Pontos de Resistência (PR).</div>
+            <div><strong style="color:var(--soul-300);">• Poder:</strong> Substitui <em>Alma</em>. Define nº de habilidades (Valor de Poder) e soma nos PL.</div>
+          </div>
+        </div>
+
+        <!-- RESERVAS DE COMBATE, PH, XP & CONDIÇÕES (7 cols) -->
+        <div class="panel col-7" style="display:flex; flex-direction:column; gap:0.85rem;">
+          <div class="panel-header">
+            <h2 class="panel-title font-display">RESERVAS DE COMBATE & EFEITOS DE CENA</h2>
+            <div style="display:flex; gap:0.4rem;" class="no-print">
+              <button class="btn-xs" onclick="resetPoolsToMax()">↻ Restaurar PR e PL</button>
+              <button class="btn-xs btn-gold" onclick="rollInitiative()">🎲 Iniciativa (Par/Ímpar)</button>
+            </div>
+          </div>
+
+          <!-- PR e PL -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem;">
+            <!-- PR Box -->
+            <div class="sub-box" style="border-color:rgba(239,68,68,0.4);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <span style="font-size:0.75rem; font-weight:700; color:var(--crimson-400);">Pontos de Resistência (PR)</span>
+                <button class="btn-xs" onclick="setPoolMax('pr')">Max</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.3rem;" class="font-mono">
+                <button class="btn-xs" onclick="adjustPool('pr', -10)">-10</button>
+                <button class="btn-xs" onclick="adjustPool('pr', -1)">-1</button>
+                <input type="number" id="input-pr" value="12" oninput="syncPoolFromInput('pr')" style="text-align:center; font-weight:700; color:var(--crimson-300);" />
+                <span style="color:var(--text-dim);">/</span>
+                <span id="max-pr-label" style="font-weight:700;">12</span>
+                <button class="btn-xs" onclick="adjustPool('pr', 1)">+1</button>
+                <button class="btn-xs" onclick="adjustPool('pr', 10)">+10</button>
+              </div>
+              <div class="bar-track"><div id="bar-pr" class="bar-fill-pr" style="width:100%;"></div></div>
+              <div id="formula-pr-hint" style="font-size:0.65rem; color:var(--text-dim); margin-top:0.35rem; font-family:'JetBrains Mono',monospace;"></div>
+            </div>
+
+            <!-- PL Box -->
+            <div class="sub-box" style="border-color:rgba(139,92,246,0.45);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <span style="font-size:0.75rem; font-weight:700; color:var(--soul-300);">Pontos de Loucura (PL)</span>
+                <button class="btn-xs" onclick="setPoolMax('pl')">Max</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.3rem;" class="font-mono">
+                <button class="btn-xs" onclick="adjustPool('pl', -5)">-5</button>
+                <button class="btn-xs" onclick="adjustPool('pl', -1)">-1</button>
+                <input type="number" id="input-pl" value="10" oninput="syncPoolFromInput('pl')" style="text-align:center; font-weight:700; color:var(--soul-300);" />
+                <span style="color:var(--text-dim);">/</span>
+                <span id="max-pl-label" style="font-weight:700;">10</span>
+                <button class="btn-xs" onclick="adjustPool('pl', 1)">+1</button>
+                <button class="btn-xs" onclick="adjustPool('pl', 5)">+5</button>
+              </div>
+              <div class="bar-track"><div id="bar-pl" class="bar-fill-pl" style="width:100%;"></div></div>
+              <div id="formula-pl-hint" style="font-size:0.65rem; color:var(--text-dim); margin-top:0.35rem; font-family:'JetBrains Mono',monospace;"></div>
+            </div>
+          </div>
+
+          <!-- Presença Horripilante & XP (p. 45) -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem;">
+            <div class="sub-box" style="border-color:rgba(251,191,36,0.35); display:flex; flex-direction:column; justify-content:space-between; gap:0.45rem;">
+              <div>
+                <div style="font-size:0.74rem; font-weight:700; color:var(--gold-300);">😱 Presença Horripilante (p. 45)</div>
+                <div style="font-size:0.68rem; color:var(--text-muted); margin-top:0.15rem;">
+                  Todos na cena fazem teste de <strong>Vontade (<span id="ph-dt-text">DT 5</span>)</strong> ou perdem <strong style="color:#fff;" id="ph-dmg-text">1d4 + 0</strong> em PD.
+                </div>
+              </div>
+              <button class="btn-gold no-print" onclick="rollHorrifyingPresence()">🎲 Rolar Dano Mental de PH</button>
+            </div>
+
+            <div class="sub-box" style="border-color:rgba(52,211,153,0.35); display:flex; flex-direction:column; justify-content:space-between; gap:0.45rem;">
+              <div>
+                <div style="font-size:0.74rem; font-weight:700; color:var(--emerald-300);">🏆 Experiência Adquirida (v4 • p. 45)</div>
+                <div style="font-size:0.68rem; color:var(--text-muted); margin-top:0.15rem;">
+                  Recompensa ao derrotar a criatura: <strong style="color:#fff;" class="font-mono" id="xp-formula-text">1d4 + 1</strong> XP.
+                </div>
+              </div>
+              <button class="btn-emerald no-print" onclick="rollCreatureXP()">🎲 Rolar XP da Criatura</button>
+            </div>
+          </div>
+
+          <!-- Condições Ativas -->
+          <div class="sub-box">
+            <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:0.45rem;">⚠️ Condições na Criatura</div>
+            <div id="cr-conditions-box" style="display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LINHA INFERIOR DA ABA 1: HABILIDADES EQUIPADAS + ATAQUE RÁPIDO & MODUS OPERANDI -->
+      <div class="grid-12">
+        <!-- Habilidades Equipadas da Criatura (7 cols) -->
+        <div class="panel col-7" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title font-display">⚡ HABILIDADES EQUIPADAS NA CRIATURA</h3>
+              <div style="font-size:0.68rem; color:var(--text-muted);">
+                Padrão: <strong>5 PL</strong> • Especial (máx. 1, exige ND ≥ 6): <strong>ND PL</strong> (<span id="special-cost-preview">1</span> PL)
+              </div>
+            </div>
+            <button class="btn-xs btn-primary no-print" onclick="switchTab('abilities')">+ Gerenciar (15)</button>
+          </div>
+          <div id="equipped-abilities-list" style="display:flex; flex-direction:column; gap:0.6rem;"></div>
+        </div>
+
+        <!-- Ataque Rápido & Modus Operandi (5 cols) -->
+        <div class="panel col-5" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div class="panel-header">
+            <h3 class="panel-title font-display">🩸 ATAQUE BÁSICO & MODUS OPERANDI (p. 50)</h3>
+          </div>
+
+          <!-- Ataque Básico Rápido -->
+          <div class="sub-box" style="display:flex; flex-direction:column; gap:0.5rem;">
+            <div style="font-size:0.72rem; font-weight:700; color:var(--crimson-300);">⚔️ Ataque Básico da Criatura</div>
+            <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:0.4rem;">
+              <input type="text" id="cr-atk-name" placeholder="Ex: Garras Dilacerantes" oninput="saveCurrentState()" />
+              <select id="cr-atk-die" onchange="saveCurrentState()" class="font-mono">
+                <option value="1d4">1d4 + RA</option>
+                <option value="1d6" selected>1d6 + RA</option>
+                <option value="1d8">1d8 + RA</option>
+                <option value="1d10">1d10 + RA</option>
+                <option value="1d12">1d12 + RA</option>
+                <option value="2d8">2d8 + RA</option>
+                <option value="2d10">2d10 + RA</option>
+                <option value="2d12">2d12 + RA</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:0.4rem;">
+              <button class="btn-crimson" style="flex:1;" onclick="rollBasicAttack()">🎲 Rolar Ataque (Forma + Luta) & Dano</button>
+            </div>
+            <div id="quick-atk-result" class="font-mono" style="font-size:0.72rem; color:var(--text-muted); text-align:center; padding:0.4rem; background:var(--bg-950); border-radius:0.5rem;">
+              Última RA: <strong id="last-ra-val" style="color:#fff;">0</strong>
+            </div>
+          </div>
+
+          <!-- Modus Operandi (p. 50) -->
+          <div class="sub-box" style="display:flex; flex-direction:column; gap:0.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.72rem; font-weight:700; color:var(--soul-300);">🧠 Modus Operandi (p. 50)</span>
+              <select id="mo-preset" onchange="applyMOPreset()" style="width:auto; font-size:0.68rem; padding:0.2rem 0.4rem;">
+                <option value="">Presets...</option>
+                <option value="irracional">Irracional (Alvo Aleatório)</option>
+                <option value="predador">Predador Furtivo</option>
+                <option value="territorial">Guardião Territorial</option>
+                <option value="manipulador">Manipulador Psíquico</option>
+                <option value="colosso">Colosso Implacável</option>
+              </select>
+            </div>
+            <textarea id="cr-modus" rows="3" placeholder="Descreva como a criatura age, caça e escolhe alvos na cena..." oninput="saveCurrentState()"></textarea>
+
+            <!-- Sorteio de Alvo Aleatório -->
+            <div style="display:flex; align-items:center; gap:0.4rem;" class="no-print">
+              <input type="text" id="scene-targets" placeholder="Alvos na cena (ex: Arthur, Clara, Elias)" style="font-size:0.7rem;" />
+              <button class="btn-xs btn-primary" onclick="pickRandomTarget()" style="white-space:nowrap;">🎯 Sortear Alvo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- ABA 2: CATÁLOGO DAS 15 HABILIDADES DE CRIATURA (pp. 41-44) -->
+    <!-- ======================================================================= -->
+    <section class="tab-content" id="tab-abilities">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title font-display">👁️ HABILIDADES DE CRIATURA (15 OFICIAIS • pp. 41–44)</h2>
+            <div style="font-size:0.72rem; color:var(--text-muted);">
+              Limite sugerido = Valor de Poder (<strong id="ab-tab-cap" style="color:var(--soul-300);">0</strong>).
+              Padrão custa <strong>5 PL</strong>. Apenas <strong>1 Habilidade Especial</strong> (custa <strong>ND PL</strong>; bloqueada se ND ≤ 5).
+            </div>
+          </div>
+          <div style="display:flex; gap:0.4rem; align-items:center;">
+            <span id="special-lock-badge" class="pill font-mono" style="color:var(--crimson-300); border-color:rgba(239,68,68,0.45);">
+              🔒 Especial bloqueada (ND ≤ 5)
+            </span>
+            <input type="text" id="ab-search" placeholder="🔍 Filtrar habilidade..." oninput="renderAbilitiesCatalog()" style="width:13rem;" />
+          </div>
+        </div>
+
+        <div id="abilities-catalog-grid" class="abilities-grid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- ABA 3: PERÍCIAS (19) & ROLADOR DO SISTEMA -->
+    <!-- ======================================================================= -->
+    <section class="tab-content" id="tab-skills">
+      <!-- Rolador Completo -->
+      <div class="panel" style="display:flex; flex-direction:column; gap:0.75rem;">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title font-display">🎲 ROLADOR DE TESTES DA CRIATURA (pp. 3, 27)</h2>
+            <div style="font-size:0.7rem; color:var(--text-muted);">
+              Rola 1 Atributo + 2 Perícias. <strong>Normal:</strong> 2 maiores (extrai RA). <strong>Vantagem:</strong> todos. <strong>Desvantagem:</strong> 2 menores.
+            </div>
+          </div>
+          <span class="pill font-mono">RA Atual: <strong id="roller-ra-badge" style="color:#fff;">0</strong></span>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:0.55rem;">
+          <div>
+            <label class="field-label">Atributo</label>
+            <select id="roll-attr">
+              <option value="forma">Forma (Corpo)</option>
+              <option value="presenca">Presença (Mente/Social)</option>
+              <option value="poder">Poder (Alma)</option>
+              <option value="none">Nenhum</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Perícia 1</label>
+            <select id="roll-sk1"></select>
+          </div>
+          <div>
+            <label class="field-label">Perícia 2</label>
+            <select id="roll-sk2"></select>
+          </div>
+          <div>
+            <label class="field-label">Modo</label>
+            <select id="roll-mode">
+              <option value="normal">Normal (2 Maiores)</option>
+              <option value="advantage">Vantagem (Todos)</option>
+              <option value="disadvantage">Desvantagem (2 Menores)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Dado Bônus / Mod</label>
+            <div style="display:flex; gap:0.3rem;">
+              <select id="roll-extra-die" class="font-mono">
+                <option value="0">+Dado</option>
+                <option value="4">+1d4</option>
+                <option value="6">+1d6</option>
+                <option value="8">+1d8</option>
+                <option value="10">+1d10</option>
+                <option value="12">+1d12</option>
+              </select>
+              <input type="number" id="roll-mod" value="0" class="font-mono" placeholder="+0" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">DT Alvo</label>
+            <input type="number" id="roll-dt" value="15" class="font-mono" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-primary" onclick="executeCreatureRoll()">🎲 Executar Teste da Criatura</button>
+        </div>
+
+        <div id="roll-result-box" class="sub-box" style="text-align:center; font-size:0.78rem; color:var(--text-muted);">
+          Configure o teste acima e clique em Executar Teste.
+        </div>
+      </div>
+
+      <!-- Grade das 19 Perícias -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title font-display">📚 PERÍCIAS DA CRIATURA (19 PERÍCIAS • p. 41)</h3>
+            <div style="font-size:0.7rem; color:var(--text-muted);">
+              Pontos disponíveis = <code>ND + 5</code>. Físico soma diretamente na Defesa Física e nos Pontos de Resistência (PR)!
+            </div>
+          </div>
+          <span class="pill font-mono" id="skills-budget-pill">Gastos: 0 / 6 pts</span>
+        </div>
+
+        <div id="cr-skills-grid" class="skills-grid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- ABA 4: BESTIÁRIO LOCAL & STATBLOCK EXPORTÁVEL -->
+    <!-- ======================================================================= -->
+    <section class="tab-content" id="tab-bestiary">
+      <div class="panel" style="display:flex; flex-direction:column; gap:0.85rem;">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title font-display">📜 BESTIÁRIO LOCAL (LOCALSTORAGE)</h2>
+            <div style="font-size:0.7rem; color:var(--text-muted);">Salve suas criaturas personalizadas ou carregue os exemplos pré-montados para testar em mesa.</div>
+          </div>
+          <div style="display:flex; gap:0.4rem;">
+            <button class="btn-primary" onclick="saveToBestiary()">📌 Salvar Criatura Atual</button>
+            <button onclick="restoreSampleCreatures()">↻ Restaurar Exemplos</button>
+          </div>
+        </div>
+
+        <div id="bestiary-cards" class="bestiary-grid"></div>
+      </div>
+
+      <div class="panel" style="display:flex; flex-direction:column; gap:0.65rem;">
+        <div class="panel-header">
+          <h3 class="panel-title font-display">📋 STATBLOCK FORMATADO (TEXTO PARA MESTRE)</h3>
+          <button class="btn-emerald" onclick="copyStatblockText()">📋 Copiar Texto</button>
+        </div>
+        <textarea id="statblock-preview" rows="12" readonly class="font-mono" style="font-size:0.72rem; line-height:1.5; color:var(--text-main);"></textarea>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // TABELAS & CONSTANTES OFICIAIS DO SOULLESS RPG v4 (01/12/26)
+    // =========================================================================
+
+    const DICE_STEPS = [
+      { die: 4, label: 'd4', val: 0 },
+      { die: 6, label: 'd6', val: 1 },
+      { die: 8, label: 'd8', val: 2 },
+      { die: 10, label: 'd10', val: 3 },
+      { die: 12, label: 'd12', val: 4 },
+      { die: 20, label: 'd20', val: 5 }
+    ];
+
+    const TRAINING_RANKS = [
+      { rank: 0, label: 'Não treinado (d4)', die: 4 },
+      { rank: 1, label: 'Treinado (d6)', die: 6 },
+      { rank: 2, label: 'Especialista (d8)', die: 8 },
+      { rank: 3, label: 'Mestre (d10)', die: 10 },
+      { rank: 4, label: 'Grão Mestre (d12)', die: 12 }
+    ];
+
+    // 19 Perícias adaptadas para Criaturas (Forma=Corpo, Presença=Mente/Social, Poder=Alma)
+    const CREATURE_SKILLS = [
+      { id: 'tecnica_alma', name: 'Técnica de Alma', attr: 'poder', switchable: false },
+      { id: 'influencia', name: 'Influência', attr: 'presenca', switchable: false },
+      { id: 'furtividade', name: 'Furtividade', attr: 'forma', switchable: true },
+      { id: 'fisico', name: 'Físico', attr: 'forma', switchable: false },
+      { id: 'vontade', name: 'Vontade', attr: 'presenca', switchable: false },
+      { id: 'percepcao', name: 'Percepção', attr: 'presenca', switchable: false },
+      { id: 'acrobacia', name: 'Acrobacia', attr: 'forma', switchable: false },
+      { id: 'tecnologia', name: 'Tecnologia', attr: 'presenca', switchable: false },
+      { id: 'profissao', name: 'Profissão', attr: 'presenca', switchable: true },
+      { id: 'adestramento', name: 'Adestramento', attr: 'presenca', switchable: false },
+      { id: 'sobrevivencia', name: 'Sobrevivência', attr: 'presenca', switchable: false },
+      { id: 'medicina', name: 'Medicina', attr: 'presenca', switchable: false },
+      { id: 'luta', name: 'Luta', attr: 'forma', switchable: false },
+      { id: 'pontaria', name: 'Pontaria', attr: 'presenca', switchable: false },
+      { id: 'reflexos', name: 'Reflexos', attr: 'forma', switchable: false },
+      { id: 'crime', name: 'Crime', attr: 'presenca', switchable: false },
+      { id: 'conhecimentos', name: 'Conhecimentos Gerais', attr: 'presenca', switchable: false },
+      { id: 'pesquisar', name: 'Pesquisar', attr: 'presenca', switchable: false },
+      { id: 'intuicao', name: 'Intuição', attr: 'presenca', switchable: false }
+    ];
+
+    // 15 Habilidades Oficiais de Criatura (pp. 42-44)
+    const CREATURE_ABILITIES_DATA = [
+      {
+        id: 'modo_bestial',
+        name: 'Modo Bestial',
+        std: 'Gasta 5 PL para receber +1d10 em um teste de Forma.',
+        esp: 'Acrescenta ao seu teste de Forma e todos os ataques físicos da criatura causam +2d12 + ND de dano adicional.',
+        effectStd: null,
+        effectEsp: null
+      },
+      {
+        id: 'rajada_loucura',
+        name: 'Rajada de Loucura',
+        std: 'Gasta 5 PL para lançar um raio em alcance curto, causando 1d8 + Valor de Poder de dano nos atingidos.',
+        esp: 'O raio lançado dá 3d10 + ND em dano, e o alcance se torna médio.',
+        effectStd: 'roll_rajada_std',
+        effectEsp: 'roll_rajada_esp'
+      },
+      {
+        id: 'veneno_putredo',
+        name: 'Veneno Pútredo',
+        std: 'Gasta 5 PL para somar 2d4 + 1 de dano a um ataque corpo a corpo.',
+        esp: 'Acrescenta 2d8 + ND ao dano de um ataque; nas próximas rodadas o alvo faz Físico (DT 12) ou sofre metade do dano anterior até chegar a 1 ou passar.',
+        effectStd: 'roll_veneno_std',
+        effectEsp: 'roll_veneno_esp'
+      },
+      {
+        id: 'corpo_amorfo',
+        name: 'Corpo Amorfo',
+        std: 'Gasta 5 PL para causar 1d6 + 1 de dano à Determinação (PD) do alvo.',
+        esp: 'A criatura pode rolar novamente a Presença Horripilante.',
+        effectStd: 'roll_amorfo_std',
+        effectEsp: 'trigger_ph'
+      },
+      {
+        id: 'movimentos_aleatorios',
+        name: 'Movimentos Aleatórios',
+        std: 'Gasta 5 PL para receber +1d8 em um teste de Reflexos.',
+        esp: 'Reduz o dano sofrido por 1 ataque em 2d10 + ND.',
+        effectStd: null,
+        effectEsp: 'roll_mov_esp'
+      },
+      {
+        id: 'regeneracao',
+        name: 'Regeneração',
+        std: 'Gasta 5 PL para recuperar 20 Pontos de Resistência (PR).',
+        esp: 'Recupera-se completamente fisicamente (PR máximos), incluindo de desmembramentos causados anteriormente.',
+        effectStd: 'heal_pr_20',
+        effectEsp: 'heal_pr_full'
+      },
+      {
+        id: 'corpo_resistente',
+        name: 'Corpo Resistente',
+        std: 'Gasta 5 PL para receber +1d8 em um teste de Forma para se defender.',
+        esp: 'Anula um dano sofrido e o efeito rebote joga o atacante 1d6 + 9 metros de distância.',
+        effectStd: null,
+        effectEsp: 'roll_rebote_esp'
+      },
+      {
+        id: 'camuflagem',
+        name: 'Camuflagem',
+        std: 'Gasta 5 PL para receber +1d10 em um teste de Furtividade.',
+        esp: 'Desaparece a olho nu, e todos que presenciam isso sofrem 2d6 de dano de Determinação (PD).',
+        effectStd: null,
+        effectEsp: 'roll_camo_esp'
+      },
+      {
+        id: 'titanomaquia',
+        name: 'Titanomaquia',
+        std: 'Gasta 5 PL para aumentar de tamanho, recebendo +1 dado de Forma.',
+        esp: 'Fica colossal e todos os ataques físicos da criatura causam 2d12 + 5 de dano.',
+        effectStd: null,
+        effectEsp: 'roll_titan_esp'
+      },
+      {
+        id: 'comunicacao_avancada',
+        name: 'Comunicação Avançada',
+        std: 'Gasta 5 PL para se comunicar livremente com QUALQUER coisa na cena.',
+        esp: 'Faz um teste de Influência; se tirar 12 ou mais, todos os NPCs param de perceber o ser como ameaça.',
+        effectStd: null,
+        effectEsp: null
+      },
+      {
+        id: 'sangue_ardente',
+        name: 'Sangue Ardente',
+        std: 'Caso sofra um ataque naquela rodada, gasta 5 PL para causar 2d4 + 1 de dano a todos em alcance curto ou menor.',
+        esp: 'Rasga a própria pele e causa 15 + Valor de Forma de dano em todos em alcance médio (metros).',
+        effectStd: 'roll_sangue_std',
+        effectEsp: 'calc_sangue_esp'
+      },
+      {
+        id: 'golpes_perfurantes',
+        name: 'Golpes Perfurantes',
+        std: 'Gasta 5 PL para receber +2 em ataques corpo a corpo e +5 de dano.',
+        esp: 'Usa o dado escolhido para causar um Ferimento Permanente de gravidade 1 ou 2 (rola 1d4: ímpar = gravidade 1, par = gravidade 2) no alvo.',
+        effectStd: null,
+        effectEsp: 'roll_ferimento_esp'
+      },
+      {
+        id: 'presenca_instavel',
+        name: 'Presença Instável',
+        std: 'Gasta 5 PL para remover uma condição que tenha acumulado.',
+        esp: 'Muda de lugar à vontade e rola 1d8 + ND para recuperar Pontos de Loucura (PL).',
+        effectStd: 'clear_one_cond',
+        effectEsp: 'recover_pl_instavel'
+      },
+      {
+        id: 'economia_energia',
+        name: 'Economia de Energia',
+        std: 'Fica sem agir por 1 rodada (custo 0 PL) para recuperar 2d6 + ND Pontos de Loucura (PL).',
+        esp: 'Todas as suas habilidades têm custo reduzido pela metade até o fim da cena.',
+        effectStd: 'recover_pl_econ',
+        effectEsp: 'activate_half_cost'
+      },
+      {
+        id: 'convocacao',
+        name: 'Convocação',
+        std: 'Gasta 5 PL para chamar 1d4 criaturas com metade de seu ND.',
+        esp: 'Usa o seu ND para adicionar ao número de criaturas que podem ser chamadas.',
+        effectStd: 'roll_summon_std',
+        effectEsp: null
+      }
+    ];
+
+    const CREATURE_CONDITIONS = [
+      'Sangrando', 'Queimando', 'Desprevenido', 'Vulnerável',
+      'Indefeso', 'Paralisado', 'Caído', 'Cego', 'Surdo', 'Mudo'
+    ];
+
+    // =========================================================================
+    // ESTADO DA CRIATURA & EXEMPLOS INICIAIS
+    // =========================================================================
+    function createDefaultCreature() {
+      const skills = {};
+      const skillAttrs = {};
+      CREATURE_SKILLS.forEach(s => {
+        skills[s.id] = 0;
+        skillAttrs[s.id] = s.attr;
+      });
+      return {
+        id: 'cr_' + Date.now(),
+        name: 'Nova Aberração',
+        type: 'Entidade da Loucura',
+        nd: 1,
+        attrs: { forma: 4, presenca: 4, poder: 4 },
+        pr: 6,
+        pl: 10,
+        halfCostActive: false,
+        skills,
+        skillAttrs,
+        abilities: [], // [{ id, tier: 'std' | 'esp' }]
+        atkName: 'Garras Sombrias',
+        atkDie: '1d6',
+        modus: 'Age por instinto predatório, atacando o alvo mais próximo ou isolado na névoa.',
+        conditions: {}
+      };
+    }
+
+    function getSampleCreatures() {
+      const c1 = createDefaultCreature();
+      c1.id = 'sample_1';
+      c1.name = 'Cão da Névoa';
+      c1.type = 'Fera Distorcida (ND 2)';
+      c1.nd = 2;
+      c1.attrs = { forma: 6, presenca: 4, poder: 6 }; // ⌊2/3⌋+2 = 2 pts gastos (Forma +1, Poder +1)
+      c1.skills.fisico = 2; // 2 pts
+      c1.skills.luta = 2;   // 2 pts
+      c1.skills.furtividade = 2; // 2 pts
+      c1.skills.percepcao = 1; // 1 pt -> Total 7 / 7 pts (ND+5)
+      c1.abilities = [{ id: 'modo_bestial', tier: 'std' }];
+      c1.atkName = 'Mordida Dilacerante';
+      c1.atkDie = '1d8';
+      c1.modus = 'Persegue o cheiro de medo (menor PD) e ataca em matilha pelas sombras.';
+
+      const c2 = createDefaultCreature();
+      c2.id = 'sample_2';
+      c2.name = 'O Maquinista Sem Rosto';
+      c2.type = 'Manifestação Espectral (ND 6)';
+      c2.nd = 6;
+      c2.attrs = { forma: 6, presenca: 8, poder: 8 }; // ⌊6/3⌋+2 = 4 pts gastos (Forma +1, Presença +2, Poder +2? Wait: 1+2+2=5, let's do Forma 6(1), Presença 6(1), Poder 8(2) = 4 pts!)
+      c2.attrs = { forma: 6, presenca: 6, poder: 8 }; // 1 + 1 + 2 = 4 pts exatos
+      c2.skills.fisico = 2;
+      c2.skills.luta = 2;
+      c2.skills.vontade = 3;
+      c2.skills.tecnica_alma = 2;
+      c2.skills.percepcao = 2; // 2+2+3+2+2 = 11 / 11 pts (ND 6 + 5)
+      c2.abilities = [
+        { id: 'rajada_loucura', tier: 'std' },
+        { id: 'presenca_instavel', tier: 'esp' }
+      ];
+      c2.atkName = 'Gancho de Ferro Enferrujado';
+      c2.atkDie = '1d10';
+      c2.modus = 'Aterroriza os passageiros antes de teleportar-se entre vagões para isolar o mais ferido.';
+
+      const c3 = createDefaultCreature();
+      c3.id = 'sample_3';
+      c3.name = 'Arauto do Abismo';
+      c3.type = 'Colosso Tenebrista (ND 14)';
+      c3.nd = 14;
+      c3.attrs = { forma: 10, presenca: 8, poder: 8 }; // ⌊14/3⌋+2 = 6 pts gastos (Forma 3 + Presença 2 + Poder 2 = 7 -> Forma 8(2), Presença 8(2), Poder 8(2) = 6 pts!)
+      c3.attrs = { forma: 8, presenca: 8, poder: 8 }; // 2 + 2 + 2 = 6 pts exatos
+      c3.skills.fisico = 4;
+      c3.skills.luta = 4;
+      c3.skills.vontade = 4;
+      c3.skills.tecnica_alma = 4;
+      c3.skills.reflexos = 3; // 4+4+4+4+3 = 19 / 19 pts (ND 14 + 5)
+      c3.abilities = [
+        { id: 'regeneracao', tier: 'std' },
+        { id: 'titanomaquia', tier: 'esp' }
+      ];
+      c3.atkName = 'Punho Colossal da Ruína';
+      c3.atkDie = '2d12';
+      c3.modus = 'Implacável: avança contra quem lhe causou maior dano na rodada anterior.';
+
+      return [c1, c2, c3];
+    }
+
+    let creature = createDefaultCreature();
+    let bestiary = [];
+    let lastRA = 0;
+
+    function getAttrVal(key) {
+      const die = Number(creature.attrs[key]) || 4;
+      const found = DICE_STEPS.find(d => d.die === die);
+      return found ? found.val : 0;
+    }
+
+    // =========================================================================
+    // FÓRMULAS OFICIAIS DE CRIATURA (pp. 41-45)
+    // =========================================================================
+    function computeCreatureStats() {
+      const nd = Math.max(1, Math.min(30, Number(creature.nd) || 1));
+      const forma = getAttrVal('forma');
+      const presenca = getAttrVal('presenca');
+      const poder = getAttrVal('poder');
+      const fisicoTrain = Number(creature.skills.fisico) || 0;
+
+      // Pontos de Atributo (v4 p. 41): ⌊ND / 3⌋ + 2
+      const attrPointsMax = Math.floor(nd / 3) + 2;
+      const attrPointsSpent = forma + presenca + poder;
+
+      // Pontos de Perícia (p. 41): ND + 5
+      const skillPointsMax = nd + 5;
+      const skillPointsSpent = Object.values(creature.skills).reduce((a, b) => a + (Number(b) || 0), 0);
+
+      // Defesa Física (p. 41): ⌊ND / 3⌋ + Forma + Treino em Físico
+      const defense = Math.floor(nd / 3) + forma + fisicoTrain;
+
+      // Deslocamento (p. 42): 2 + Passo/Valor em Forma + ⌊ND / 2⌋
+      const speed = 2 + forma + Math.floor(nd / 2);
+      const squares = Math.floor(speed / 1.5);
+
+      // PL e PR Máximos (p. 44)
+      let maxPl = 0;
+      let maxPr = 0;
+      let tierLabel = '';
+      let plFormulaText = '';
+      let prFormulaText = '';
+
+      if (nd <= 10) {
+        tierLabel = 'Faixa ND 1–10';
+        maxPl = (4 + poder + nd) * 2;
+        maxPr = (5 + presenca + fisicoTrain + nd) * (1 + forma);
+        plFormulaText = `(4 + Pod[${poder}] + ND[${nd}]) × 2 = ${maxPl}`;
+        prFormulaText = `(5 + Pre[${presenca}] + Fís[${fisicoTrain}] + ND[${nd}]) × (1 + For[${forma}]) = ${maxPr}`;
+      } else if (nd <= 20) {
+        tierLabel = 'Faixa ND 11–20';
+        maxPl = (14 + poder + nd) * 4;
+        maxPr = (15 + presenca + fisicoTrain + nd) * (2 + forma);
+        plFormulaText = `(14 + Pod[${poder}] + ND[${nd}]) × 4 = ${maxPl}`;
+        prFormulaText = `(15 + Pre[${presenca}] + Fís[${fisicoTrain}] + ND[${nd}]) × (2 + For[${forma}]) = ${maxPr}`;
+      } else {
+        tierLabel = 'Faixa ND 21–30';
+        maxPl = (64 + poder + nd) * 6;
+        maxPr = (20 + presenca + fisicoTrain + nd) * (3 + forma);
+        plFormulaText = `(64 + Pod[${poder}] + ND[${nd}]) × 6 = ${maxPl}`;
+        prFormulaText = `(20 + Pre[${presenca}] + Fís[${fisicoTrain}] + ND[${nd}]) × (3 + For[${forma}]) = ${maxPr}`;
+      }
+
+      // Presença Horripilante (p. 45)
+      const halfNd = Math.floor(nd / 2);
+      let phDiceCount = 1, phDieSides = 4, phDt = 5;
+      if (nd <= 6) { phDiceCount = 1; phDieSides = 4; phDt = 5; }
+      else if (nd <= 12) { phDiceCount = 2; phDieSides = 6; phDt = 10; }
+      else if (nd <= 18) { phDiceCount = 3; phDieSides = 8; phDt = 15; }
+      else if (nd <= 24) { phDiceCount = 4; phDieSides = 10; phDt = 20; }
+      else { phDiceCount = 5; phDieSides = 12; phDt = 25; }
+
+      // XP Adquirido (v4 p. 45)
+      let xpDiceCount = 1, xpDieSides = 4;
+      if (nd <= 5) { xpDiceCount = 1; xpDieSides = 4; }
+      else if (nd <= 10) { xpDiceCount = 1; xpDieSides = 6; }
+      else if (nd <= 15) { xpDiceCount = 1; xpDieSides = 8; }
+      else if (nd <= 20) { xpDiceCount = 2; xpDieSides = 10; }
+      else if (nd <= 25) { xpDiceCount = 2; xpDieSides = 12; }
+      else { xpDiceCount = 2; xpDieSides = 20; }
+
+      return {
+        nd, forma, presenca, poder, fisicoTrain,
+        attrPointsMax, attrPointsSpent,
+        skillPointsMax, skillPointsSpent,
+        defense, speed, squares,
+        maxPl, maxPr, tierLabel, plFormulaText, prFormulaText,
+        phDiceCount, phDieSides, halfNd, phDt,
+        xpDiceCount, xpDieSides
+      };
+    }
+
+    // =========================================================================
+    // ATUALIZAÇÃO DA INTERFACE
+    // =========================================================================
+    function initApp() {
+      loadBestiary();
+      loadCurrentState();
+      populateRollSelects();
+      syncInputsFromState();
+      renderAttributes();
+      renderSkills();
+      renderConditions();
+      recalculateAll();
+    }
+
+    function recalculateAll() {
+      creature.nd = Math.max(1, Math.min(30, Number(document.getElementById('cr-nd').value) || 1));
+      const st = computeCreatureStats();
+
+      // Se ND <= 5, converte qualquer habilidade Especial para Padrão (p. 42)
+      if (st.nd <= 5) {
+        creature.abilities.forEach(a => { if (a.tier === 'esp') a.tier = 'std'; });
+      }
+
+      // HUD
+      document.getElementById('hud-max-pr').textContent = st.maxPr;
+      document.getElementById('max-pr-label').textContent = st.maxPr;
+      document.getElementById('hud-max-pl').textContent = st.maxPl;
+      document.getElementById('max-pl-label').textContent = st.maxPl;
+
+      document.getElementById('hud-def').textContent = st.defense;
+      document.getElementById('hud-speed').textContent = `${st.speed}m`;
+      document.getElementById('hud-squares').textContent = `(${st.squares}q)`;
+
+      const phStr = `${st.phDiceCount}d${st.phDieSides} + ${st.halfNd}`;
+      document.getElementById('hud-ph-dmg').textContent = phStr;
+      document.getElementById('hud-ph-dt').textContent = `DT ${st.phDt}`;
+      document.getElementById('ph-dmg-text').textContent = phStr;
+      document.getElementById('ph-dt-text').textContent = `DT ${st.phDt}`;
+
+      const xpStr = `${st.xpDiceCount}d${st.xpDieSides} + ${st.nd}`;
+      document.getElementById('hud-xp-formula').textContent = xpStr;
+      document.getElementById('xp-formula-text').textContent = xpStr;
+
+      // Badges & Pills
+      document.getElementById('badge-tier').textContent = st.tierLabel;
+      const attrTxt = `Pts Atributo (⌊ND/3⌋+2): ${st.attrPointsSpent} / ${st.attrPointsMax}`;
+      document.getElementById('badge-attr-pts').textContent = attrTxt;
+      document.getElementById('attr-pts-pill').textContent = `${st.attrPointsSpent} / ${st.attrPointsMax} pts`;
+      document.getElementById('attr-pts-pill').style.color = st.attrPointsSpent > st.attrPointsMax ? 'var(--crimson-300)' : 'var(--soul-300)';
+
+      const skTxt = `Gastos: ${st.skillPointsSpent} / ${st.skillPointsMax} pts`;
+      document.getElementById('badge-skill-pts').textContent = `Pts Perícia (ND+5): ${st.skillPointsSpent} / ${st.skillPointsMax}`;
+      document.getElementById('skills-budget-pill').textContent = skTxt;
+      document.getElementById('skills-budget-pill').style.color = st.skillPointsSpent > st.skillPointsMax ? 'var(--crimson-300)' : 'var(--emerald-300)';
+
+      const habCount = creature.abilities.length;
+      document.getElementById('badge-hab-cap').textContent = `Habilidades (Valor Poder): ${habCount} / ${st.poder}`;
+      document.getElementById('ab-tab-cap').textContent = `${habCount} / ${st.poder}`;
+
+      document.getElementById('formula-pr-hint').textContent = st.prFormulaText;
+      document.getElementById('formula-pl-hint').textContent = st.plFormulaText;
+
+      const espCost = getAbilityPlCost('esp');
+      document.getElementById('special-cost-preview').textContent = espCost;
+
+      const lockBadge = document.getElementById('special-lock-badge');
+      if (st.nd <= 5) {
+        lockBadge.textContent = '🔒 Especial bloqueada (ND ≤ 5)';
+        lockBadge.style.color = 'var(--crimson-300)';
+      } else {
+        lockBadge.textContent = `⭐ Especial liberada (1 máx • ${espCost} PL)`;
+        lockBadge.style.color = 'var(--gold-300)';
+      }
+
+      syncPoolDisplays(st);
+      renderEquippedAbilities();
+      renderAbilitiesCatalog();
+      updateStatblockPreview();
+      saveCurrentState();
+    }
+
+    function onNDChange() {
+      const oldMaxPr = Number(document.getElementById('max-pr-label').textContent) || 0;
+      const oldMaxPl = Number(document.getElementById('max-pl-label').textContent) || 0;
+      const wasFullPr = creature.pr >= oldMaxPr;
+      const wasFullPl = creature.pl >= oldMaxPl;
+
+      recalculateAll();
+      const st = computeCreatureStats();
+      if (wasFullPr) creature.pr = st.maxPr;
+      if (wasFullPl) creature.pl = st.maxPl;
+      syncPoolDisplays(st);
+      saveCurrentState();
+    }
+
+    function syncPoolDisplays(st) {
+      if (!st) st = computeCreatureStats();
+      document.getElementById('input-pr').value = creature.pr;
+      document.getElementById('hud-pr').textContent = creature.pr;
+      document.getElementById('bar-pr').style.width = `${Math.min(100, Math.max(0, (creature.pr / Math.max(1, st.maxPr)) * 100))}%`;
+
+      document.getElementById('input-pl').value = creature.pl;
+      document.getElementById('hud-pl').textContent = creature.pl;
+      document.getElementById('bar-pl').style.width = `${Math.min(100, Math.max(0, (creature.pl / Math.max(1, st.maxPl)) * 100))}%`;
+    }
+
+    function adjustPool(type, delta) {
+      creature[type] = Math.max(0, (Number(creature[type]) || 0) + delta);
+      syncPoolDisplays();
+      saveCurrentState();
+    }
+
+    function syncPoolFromInput(type) {
+      creature[type] = Math.max(0, Number(document.getElementById(`input-${type}`).value) || 0);
+      syncPoolDisplays();
+      saveCurrentState();
+    }
+
+    function setPoolMax(type) {
+      const st = computeCreatureStats();
+      creature[type] = type === 'pr' ? st.maxPr : st.maxPl;
+      syncPoolDisplays(st);
+      saveCurrentState();
+    }
+
+    function resetPoolsToMax() {
+      const st = computeCreatureStats();
+      creature.pr = st.maxPr;
+      creature.pl = st.maxPl;
+      creature.halfCostActive = false;
+      document.getElementById('cr-half-cost').checked = false;
+      recalculateAll();
+      showToast('PR e PL restaurados ao máximo!', '↻');
+    }
+
+    // =========================================================================
+    // ATRIBUTOS & PERÍCIAS
+    // =========================================================================
+    function renderAttributes() {
+      const box = document.getElementById('cr-attributes-box');
+      const defs = [
+        { key: 'forma', name: 'Forma', sub: 'Substitui Corpo (Defesa, Deslocamento, Mult. PR)', color: 'var(--crimson-400)' },
+        { key: 'presenca', name: 'Presença', sub: 'Substitui Social e Mente (Base de PR)', color: 'var(--sky-400)' },
+        { key: 'poder', name: 'Poder', sub: 'Substitui Alma (Nº de Habilidades, Base de PL)', color: 'var(--soul-300)' }
+      ];
+
+      box.innerHTML = defs.map(d => {
+        const currDie = Number(creature.attrs[d.key]) || 4;
+        const step = DICE_STEPS.find(x => x.die === currDie) || DICE_STEPS[0];
+        const opts = DICE_STEPS.map(s =>
+          `<option value="${s.die}" ${s.die === currDie ? 'selected' : ''}>${s.label} (Val ${s.val})</option>`
+        ).join('');
+
+        return `
+          <div class="sub-box" style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <div>
+              <div style="font-weight:700; font-size:0.85rem; color:${d.color};">${d.name}</div>
+              <div style="font-size:0.66rem; color:var(--text-muted);">${d.sub}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.4rem;">
+              <select onchange="changeCrAttr('${d.key}', this.value)" class="font-mono" style="width:auto; font-weight:700;">
+                ${opts}
+              </select>
+              <div style="width:2.2rem; height:2.2rem; border-radius:0.5rem; background:var(--bg-950); border:1px solid var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <span style="font-size:0.5rem; color:var(--text-dim);">VAL</span>
+                <span class="font-mono" style="font-size:0.78rem; font-weight:700; color:#fff;">${step.val}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeCrAttr(key, dieStr) {
+      creature.attrs[key] = Number(dieStr);
+      renderAttributes();
+      recalculateAll();
+    }
+
+    function renderSkills() {
+      const grid = document.getElementById('cr-skills-grid');
+      const attrNames = { forma: 'Forma', presenca: 'Presença', poder: 'Poder' };
+
+      grid.innerHTML = CREATURE_SKILLS.map(sk => {
+        const rank = Number(creature.skills[sk.id]) || 0;
+        const mapped = creature.skillAttrs[sk.id] || sk.attr;
+        const opts = TRAINING_RANKS.map(r =>
+          `<option value="${r.rank}" ${r.rank === rank ? 'selected' : ''}>${r.label}</option>`
+        ).join('');
+
+        const attrUi = sk.switchable
+          ? `<select onchange="creature.skillAttrs['${sk.id}']=this.value; saveCurrentState()" style="width:auto; font-size:0.64rem; padding:0.12rem 0.35rem; color:var(--soul-300);">
+               <option value="forma" ${mapped === 'forma' ? 'selected' : ''}>Forma</option>
+               <option value="presenca" ${mapped === 'presenca' ? 'selected' : ''}>Presença</option>
+               <option value="poder" ${mapped === 'poder' ? 'selected' : ''}>Poder</option>
+             </select>`
+          : `<span style="font-size:0.64rem; color:var(--text-dim);">Base: ${attrNames[mapped]}</span>`;
+
+        return `
+          <div class="skill-item ${rank > 0 ? 'trained' : ''}">
+            <div>
+              <div style="font-size:0.76rem; font-weight:600; color:#fff;">${sk.name}</div>
+              <div style="margin-top:0.15rem;">${attrUi}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.3rem;">
+              <select onchange="creature.skills['${sk.id}']=Number(this.value); renderSkills(); recalculateAll()" class="font-mono" style="width:auto; font-size:0.68rem; padding:0.25rem 0.4rem;">
+                ${opts}
+              </select>
+              <button class="btn-xs" onclick="quickRollCreatureSkill('${sk.id}')" title="Rolar ${sk.name}">🎲</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populateRollSelects() {
+      const opts = `<option value="none">Nenhuma (d4)</option>` +
+        CREATURE_SKILLS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('roll-sk1').innerHTML = opts;
+      document.getElementById('roll-sk2').innerHTML = opts;
+    }
+
+    // =========================================================================
+    // HABILIDADES DE CRIATURA (15 OFICIAIS • pp. 41-44)
+    // =========================================================================
+    function getAbilityPlCost(tier, abilityId = '') {
+      if (abilityId === 'economia_energia' && tier === 'std') return 0; // Fica sem agir por 1 rodada para recuperar PL
+      const raw = tier === 'esp' ? (Number(creature.nd) || 1) : 5;
+      return creature.halfCostActive ? Math.ceil(raw / 2) : raw;
+    }
+
+    function toggleHalfCost() {
+      creature.halfCostActive = document.getElementById('cr-half-cost').checked;
+      recalculateAll();
+    }
+
+    function toggleCreatureAbility(id, tier) {
+      const st = computeCreatureStats();
+      if (tier === 'esp' && st.nd <= 5) {
+        showToast('Criaturas de ND 5 ou inferior não possuem Habilidades Especiais (p. 42)!', '🔒');
+        return;
+      }
+
+      const existingIdx = creature.abilities.findIndex(a => a.id === id);
+      if (existingIdx >= 0 && creature.abilities[existingIdx].tier === tier) {
+        // Desmarcar
+        creature.abilities.splice(existingIdx, 1);
+      } else {
+        // Apenas 1 Habilidade Especial permitida (p. 42)
+        if (tier === 'esp') {
+          creature.abilities.forEach(a => { if (a.tier === 'esp') a.tier = 'std'; });
+        }
+        if (existingIdx >= 0) {
+          creature.abilities[existingIdx].tier = tier;
+        } else {
+          creature.abilities.push({ id, tier });
+        }
+      }
+      recalculateAll();
+    }
+
+    function useCreatureAbility(id) {
+      const entry = creature.abilities.find(a => a.id === id);
+      const data = CREATURE_ABILITIES_DATA.find(x => x.id === id);
+      if (!entry || !data) return;
+
+      const cost = getAbilityPlCost(entry.tier, id);
+      if (cost > 0 && creature.pl < cost) {
+        showToast(`PL insuficientes (${creature.pl}/${cost}) para usar ${data.name}!`, '⚠️');
+        return;
+      }
+
+      if (cost > 0) creature.pl -= cost;
+
+      const st = computeCreatureStats();
+      const eff = entry.tier === 'esp' ? data.effectEsp : data.effectStd;
+      let extraMsg = '';
+
+      if (eff === 'roll_rajada_std') {
+        const d = Math.floor(Math.random() * 8) + 1;
+        extraMsg = ` Dano (1d8+Poder): ${d}+${st.poder} = ${d + st.poder}!`;
+      } else if (eff === 'roll_rajada_esp') {
+        const r = rollDiceSum(3, 10);
+        extraMsg = ` Dano Especial (3d10+ND): ${r}+${st.nd} = ${r + st.nd} (Alcance Médio)!`;
+      } else if (eff === 'roll_veneno_std') {
+        const r = rollDiceSum(2, 4);
+        extraMsg = ` Dano Veneno (2d4+1): ${r + 1}!`;
+      } else if (eff === 'roll_veneno_esp') {
+        const r = rollDiceSum(2, 8);
+        extraMsg = ` Dano Veneno Especial (2d8+ND): ${r + st.nd} (Físico DT 12 nos turnos seguintes)!`;
+      } else if (eff === 'roll_amorfo_std') {
+        const r = Math.floor(Math.random() * 6) + 1;
+        extraMsg = ` Dano em PD (1d6+1): ${r + 1}!`;
+      } else if (eff === 'trigger_ph') {
+        syncPoolDisplays(st);
+        saveCurrentState();
+        rollHorrifyingPresence();
+        return;
+      } else if (eff === 'roll_mov_esp') {
+        const r = rollDiceSum(2, 10);
+        extraMsg = ` Redução de Dano (2d10+ND): ${r + st.nd}!`;
+      } else if (eff === 'heal_pr_20') {
+        creature.pr = Math.min(st.maxPr, creature.pr + 20);
+        extraMsg = ` Recuperou +20 PR (Atual: ${creature.pr}/${st.maxPr})!`;
+      } else if (eff === 'heal_pr_full') {
+        creature.pr = st.maxPr;
+        extraMsg = ` Regeneração Completa (${st.maxPr}/${st.maxPr} PR)!`;
+      } else if (eff === 'roll_rebote_esp') {
+        const dist = (Math.floor(Math.random() * 6) + 1) + 9;
+        extraMsg = ` Dano anulado e atacante arremessado a ${dist}m!`;
+      } else if (eff === 'roll_camo_esp') {
+        const r = rollDiceSum(2, 6);
+        extraMsg = ` Invisível! Quem presenciou sofre ${r} de dano em PD!`;
+      } else if (eff === 'roll_titan_esp') {
+        const r = rollDiceSum(2, 12);
+        extraMsg = ` Colossal! Dano físico (2d12+5): ${r + 5}!`;
+      } else if (eff === 'roll_sangue_std') {
+        const r = rollDiceSum(2, 4);
+        extraMsg = ` Contra-ataque ácido (2d4+1): ${r + 1} em alcance curto!`;
+      } else if (eff === 'calc_sangue_esp') {
+        extraMsg = ` Explosão sanguínea: ${15 + st.forma} de dano em alcance médio!`;
+      } else if (eff === 'roll_ferimento_esp') {
+        const d4 = Math.floor(Math.random() * 4) + 1;
+        const grav = d4 % 2 === 1 ? 'Gravidade 1 (Baixa)' : 'Gravidade 2 (Média)';
+        extraMsg = ` Rolou ${d4} (1d4) → Ferimento Permanente de ${grav}!`;
+      } else if (eff === 'clear_one_cond') {
+        const activeConds = Object.keys(creature.conditions).filter(k => creature.conditions[k]);
+        if (activeConds.length > 0) {
+          delete creature.conditions[activeConds[0]];
+          renderConditions();
+          extraMsg = ` Condição "${activeConds[0]}" removida!`;
+        } else {
+          extraMsg = ` Nenhuma condição ativa para remover.`;
+        }
+      } else if (eff === 'recover_pl_instavel') {
+        const rec = (Math.floor(Math.random() * 8) + 1) + st.nd;
+        creature.pl = Math.min(st.maxPl, creature.pl + rec);
+        extraMsg = ` Teleportou e recuperou +${rec} PL!`;
+      } else if (eff === 'recover_pl_econ') {
+        const rec = rollDiceSum(2, 6) + st.nd;
+        creature.pl = Math.min(st.maxPl, creature.pl + rec);
+        extraMsg = ` Ficou 1 rodada sem agir e recuperou +${rec} PL!`;
+      } else if (eff === 'activate_half_cost') {
+        creature.halfCostActive = true;
+        document.getElementById('cr-half-cost').checked = true;
+        recalculateAll();
+        extraMsg = ` Custo de todas as habilidades reduzido pela metade na cena!`;
+      } else if (eff === 'roll_summon_std') {
+        const qty = Math.floor(Math.random() * 4) + 1;
+        const subNd = Math.max(1, Math.floor(st.nd / 2));
+        extraMsg = ` Convocou ${qty} criatura(s) de ND ${subNd}!`;
+      }
+
+      syncPoolDisplays(st);
+      saveCurrentState();
+      showToast(`${data.name} (${entry.tier === 'esp' ? 'Especial' : 'Padrão'}) usada! (-${cost} PL).${extraMsg}`, '👁️');
+    }
+
+    function renderEquippedAbilities() {
+      const list = document.getElementById('equipped-abilities-list');
+      if (creature.abilities.length === 0) {
+        list.innerHTML = `<div style="font-size:0.75rem; color:var(--text-dim); font-style:italic; padding:0.75rem; text-align:center;">Nenhuma habilidade selecionada. Clique em "+ Gerenciar (15)" acima.</div>`;
+        return;
+      }
+
+      list.innerHTML = creature.abilities.map(entry => {
+        const data = CREATURE_ABILITIES_DATA.find(x => x.id === entry.id);
+        if (!data) return '';
+        const isEsp = entry.tier === 'esp';
+        const cost = getAbilityPlCost(entry.tier, entry.id);
+        const text = isEsp ? data.esp : data.std;
+
+        return `
+          <div class="sub-box" style="border-color:${isEsp ? 'rgba(251,191,36,0.55)' : 'rgba(167,139,250,0.4)'}; display:flex; flex-direction:column; gap:0.4rem;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.4rem;">
+              <div style="display:flex; align-items:center; gap:0.4rem;">
+                <strong style="font-size:0.82rem; color:#fff;">${data.name}</strong>
+                <span class="pill font-mono" style="color:${isEsp ? 'var(--gold-300)' : 'var(--soul-300)'}; border-color:${isEsp ? 'rgba(251,191,36,0.45)' : 'rgba(167,139,250,0.4)'};">
+                  ${isEsp ? '⭐ ESPECIAL' : 'PADRÃO'} • ${cost} PL
+                </span>
+              </div>
+              <div style="display:flex; gap:0.3rem;" class="no-print">
+                <button class="btn-xs ${isEsp ? 'btn-gold' : 'btn-primary'}" onclick="useCreatureAbility('${data.id}')">⚡ Usar (-${cost} PL)</button>
+                <button class="btn-xs" onclick="toggleCreatureAbility('${data.id}', '${entry.tier}')">✕</button>
+              </div>
+            </div>
+            <div style="font-size:0.73rem; color:var(--text-main);">${text}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAbilitiesCatalog() {
+      const grid = document.getElementById('abilities-catalog-grid');
+      const q = (document.getElementById('ab-search').value || '').toLowerCase().trim();
+      const st = computeCreatureStats();
+      const stdCost = getAbilityPlCost('std');
+      const espCost = getAbilityPlCost('esp');
+
+      grid.innerHTML = CREATURE_ABILITIES_DATA
+        .filter(a => !q || a.name.toLowerCase().includes(q) || a.std.toLowerCase().includes(q) || a.esp.toLowerCase().includes(q))
+        .map(a => {
+          const sel = creature.abilities.find(x => x.id === a.id);
+          const isStd = sel && sel.tier === 'std';
+          const isEsp = sel && sel.tier === 'esp';
+          const cardCls = isEsp ? 'ability-card selected-esp' : isStd ? 'ability-card selected-std' : 'ability-card';
+          const specificStdCost = getAbilityPlCost('std', a.id);
+
+          return `
+            <div class="${cardCls}">
+              <div style="display:flex; flex-direction:column; gap:0.45rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="font-size:0.84rem; color:#fff;">${a.name}</strong>
+                  ${sel ? `<span class="pill font-mono" style="color:${isEsp ? 'var(--gold-300)' : 'var(--soul-300)'};">${isEsp ? 'Especial' : 'Padrão'}</span>` : ''}
+                </div>
+                <div style="font-size:0.71rem; color:var(--text-main);">
+                  <strong style="color:var(--soul-300);">Padrão (${specificStdCost} PL):</strong> ${a.std}
+                </div>
+                <div style="font-size:0.71rem; color:var(--text-muted); border-top:1px solid var(--border); padding-top:0.4rem;">
+                  <strong style="color:var(--gold-300);">Especial (${espCost} PL):</strong> ${a.esp}
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.4rem; padding-top:0.35rem;">
+                <button class="btn-xs ${isStd ? 'btn-primary' : ''}" onclick="toggleCreatureAbility('${a.id}', 'std')">
+                  ${isStd ? '✓ Padrão' : '+ Padrão'}
+                </button>
+                <button class="btn-xs ${isEsp ? 'btn-gold' : ''}" ${st.nd <= 5 ? 'disabled' : ''} onclick="toggleCreatureAbility('${a.id}', 'esp')">
+                  ${isEsp ? '✓ Especial' : st.nd <= 5 ? '🔒 ND ≤ 5' : '+ Especial'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+    }
+
+    // =========================================================================
+    // ROLAGENS, PH, XP & MODUS OPERANDI
+    // =========================================================================
+    function rollDiceSum(count, sides) {
+      let total = 0;
+      for (let i = 0; i < count; i++) total += Math.floor(Math.random() * sides) + 1;
+      return total;
+    }
+
+    function rollHorrifyingPresence() {
+      const st = computeCreatureStats();
+      const rolled = rollDiceSum(st.phDiceCount, st.phDieSides);
+      const total = rolled + st.halfNd;
+      showToast(`😱 Presença Horripilante: Vontade DT ${st.phDt} ou sofre ${total} (${st.phDiceCount}d${st.phDieSides}=${rolled} + ${st.halfNd}) de dano em PD!`, '😱');
+    }
+
+    function rollCreatureXP() {
+      const st = computeCreatureStats();
+      const rolled = rollDiceSum(st.xpDiceCount, st.xpDieSides);
+      const total = rolled + st.nd;
+      showToast(`🏆 XP Adquirido (ND ${st.nd}): ${total} XP (${st.xpDiceCount}d${st.xpDieSides}=${rolled} + ${st.nd})!`, '🏆');
+    }
+
+    function rollInitiative() {
+      const even = Math.random() < 0.5;
+      showToast(`Iniciativa (Par ou Ímpar): ${even ? 'PAR — Jogadores agem primeiro!' : 'ÍMPAR — Mestre / Criaturas agem primeiro!'}`, '🎲');
+    }
+
+    function quickRollCreatureSkill(skId) {
+      const sk = CREATURE_SKILLS.find(s => s.id === skId);
+      if (!sk) return;
+      document.getElementById('roll-attr').value = creature.skillAttrs[skId] || sk.attr;
+      document.getElementById('roll-sk1').value = skId;
+      document.getElementById('roll-sk2').value = 'none';
+      switchTab('skills');
+      executeCreatureRoll();
+    }
+
+    function executeCreatureRoll() {
+      const attrKey = document.getElementById('roll-attr').value;
+      const sk1Id = document.getElementById('roll-sk1').value;
+      const sk2Id = document.getElementById('roll-sk2').value;
+      const mode = document.getElementById('roll-mode').value;
+      const extraDie = Number(document.getElementById('roll-extra-die').value) || 0;
+      const mod = Number(document.getElementById('roll-mod').value) || 0;
+      const dt = Number(document.getElementById('roll-dt').value) || 0;
+
+      const pool = [];
+      if (attrKey !== 'none') pool.push({ label: attrKey.toUpperCase(), sides: Number(creature.attrs[attrKey]) || 4 });
+      if (sk1Id !== 'none') {
+        const s = CREATURE_SKILLS.find(x => x.id === sk1Id);
+        pool.push({ label: s.name, sides: TRAINING_RANKS[creature.skills[sk1Id] || 0].die });
+      }
+      if (sk2Id !== 'none') {
+        const s = CREATURE_SKILLS.find(x => x.id === sk2Id);
+        pool.push({ label: s.name, sides: TRAINING_RANKS[creature.skills[sk2Id] || 0].die });
+      }
+      if (extraDie > 0) pool.push({ label: 'BÔNUS', sides: extraDie });
+
+      if (pool.length === 0) {
+        showToast('Selecione pelo menos 1 dado!', '⚠️');
+        return;
+      }
+
+      const results = pool.map(d => ({ ...d, rolled: Math.floor(Math.random() * d.sides) + 1 }));
+      const kept = new Set();
+      let total = 0;
+
+      if (mode === 'advantage') {
+        total = results.reduce((a, r) => a + r.rolled, 0);
+        results.forEach((_, i) => kept.add(i));
+      } else if (mode === 'disadvantage') {
+        const asc = results.map((r, i) => ({ ...r, i })).sort((a, b) => a.rolled - b.rolled);
+        asc.slice(0, Math.min(2, asc.length)).forEach(it => { total += it.rolled; kept.add(it.i); });
+      } else {
+        const desc = results.map((r, i) => ({ ...r, i })).sort((a, b) => b.rolled - a.rolled);
+        desc.slice(0, Math.min(2, desc.length)).forEach(it => { total += it.rolled; kept.add(it.i); });
+      }
+
+      total += mod;
+      lastRA = Math.max(...results.map(r => r.rolled));
+      document.getElementById('last-ra-val').textContent = lastRA;
+      document.getElementById('roller-ra-badge').textContent = lastRA;
+
+      const isCrit = results.filter(r => r.sides >= 8 && r.rolled === r.sides).length >= 2;
+      const isFumble = results.every(r => r.rolled === 1);
+
+      let badgeHtml = '';
+      if (isCrit) badgeHtml = `<span class="pill" style="color:var(--gold-300); border-color:var(--gold-400);">✨ Sucesso Crítico</span>`;
+      else if (isFumble) badgeHtml = `<span class="pill" style="color:var(--crimson-300); border-color:var(--crimson-500);">💀 Falha Crítica</span>`;
+      else if (dt > 0) {
+        badgeHtml = total >= dt
+          ? `<span class="pill" style="color:var(--emerald-300); border-color:var(--emerald-400);">✓ Superou DT ${dt}</span>`
+          : `<span class="pill" style="color:var(--crimson-300); border-color:var(--crimson-500);">✕ Abaixo da DT ${dt}</span>`;
+      }
+
+      document.getElementById('roll-result-box').innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:0.45rem; align-items:center;">
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <span class="font-mono" style="font-size:1.5rem; font-weight:800; color:#fff;">${total}</span>
+            <span class="pill font-mono" style="color:var(--soul-300);">RA: ${lastRA}</span>
+            ${badgeHtml}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.35rem;">
+            ${results.map((r, i) => `
+              <span class="pill font-mono" style="${kept.has(i) ? 'color:#fff; border-color:var(--soul-400);' : 'color:var(--text-dim); text-decoration:line-through;'}">
+                ${r.label}(d${r.sides}): ${r.rolled}
+              </span>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function rollBasicAttack() {
+      const formaSides = Number(creature.attrs.forma) || 4;
+      const lutaSides = TRAINING_RANKS[creature.skills.luta || 0].die;
+      const r1 = Math.floor(Math.random() * formaSides) + 1;
+      const r2 = Math.floor(Math.random() * lutaSides) + 1;
+      const atkTotal = r1 + r2;
+      lastRA = Math.max(r1, r2);
+      document.getElementById('last-ra-val').textContent = lastRA;
+      document.getElementById('roller-ra-badge').textContent = lastRA;
+
+      const dieStr = document.getElementById('cr-atk-die').value;
+      const [cnt, sides] = dieStr.split('d').map(Number);
+      const dmgRoll = rollDiceSum(cnt, sides);
+      const dmgTotal = dmgRoll + lastRA;
+      const atkName = document.getElementById('cr-atk-name').value || 'Ataque Básico';
+
+      document.getElementById('quick-atk-result').innerHTML = `
+        <div style="color:#fff;"><strong>${atkName}</strong>: Acerto <strong style="color:var(--soul-300);">${atkTotal}</strong> (Forma:${r1}, Luta:${r2} | RA:${lastRA})</div>
+        <div style="color:var(--crimson-300); margin-top:0.2rem;">Dano (${dieStr}+RA): <strong>${dmgTotal}</strong> (${dmgRoll} + ${lastRA})</div>
+      `;
+    }
+
+    function applyMOPreset() {
+      const val = document.getElementById('mo-preset').value;
+      const presets = {
+        irracional: 'Irracional: Age sem estratégia, atacando o alvo mais próximo ou determinado aleatoriamente a cada rodada.',
+        predador: 'Predador Furtivo: Usa Camuflagem e Furtividade para emboscar o personagem mais afastado ou com menor Defesa Física.',
+        territorial: 'Guardião Territorial: Defende um ponto específico da cena; persegue apenas quem invadir ou tentar destruir o local.',
+        manipulador: 'Manipulador Psíquico: Prioriza drenar PD com Presença Horripilante e habilidades mentais antes de atacar fisicamente.',
+        colosso: 'Colosso Implacável: Avança em linha reta contra o oponente que lhe causou mais dano na rodada anterior.'
+      };
+      if (presets[val]) {
+        document.getElementById('cr-modus').value = presets[val];
+        saveCurrentState();
+      }
+    }
+
+    function pickRandomTarget() {
+      const raw = document.getElementById('scene-targets').value.trim();
+      const targets = raw ? raw.split(',').map(s => s.trim()).filter(Boolean) : ['Jogador 1', 'Jogador 2', 'Jogador 3', 'Jogador 4'];
+      const chosen = targets[Math.floor(Math.random() * targets.length)];
+      showToast(`🎯 Alvo escolhido pelo Modus Operandi: ${chosen}!`, '🎯');
+    }
+
+    // =========================================================================
+    // CALCULADORA DE GRUPO & CONDIÇÕES
+    // =========================================================================
+    function calcPartyND() {
+      const sum = ['grp-p1', 'grp-p2', 'grp-p3', 'grp-p4']
+        .reduce((acc, id) => acc + (Number(document.getElementById(id).value) || 0), 0);
+      const suggested = Math.max(1, Math.min(30, Math.round(sum / 4)));
+      document.getElementById('grp-nd-out').textContent = suggested;
+      return suggested;
+    }
+
+    function applyPartyND() {
+      const nd = calcPartyND();
+      document.getElementById('cr-nd').value = nd;
+      onNDChange();
+      showToast(`ND da criatura ajustado para ${nd} conforme o grupo!`, '⚖️');
+    }
+
+    function renderConditions() {
+      const box = document.getElementById('cr-conditions-box');
+      box.innerHTML = CREATURE_CONDITIONS.map(c => {
+        const active = !!creature.conditions[c];
+        return `
+          <button class="btn-xs ${active ? 'btn-crimson' : ''}" onclick="creature.conditions['${c}']=!creature.conditions['${c}']; renderConditions(); saveCurrentState()">
+            ${active ? '✓ ' : ''}${c}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // BESTIÁRIO LOCAL, STATBLOCK & EXPORTAÇÃO
+    // =========================================================================
+    function updateStatblockPreview() {
+      const st = computeCreatureStats();
+      const trainedSkills = CREATURE_SKILLS
+        .filter(s => (creature.skills[s.id] || 0) > 0)
+        .map(s => `${s.name} ${TRAINING_RANKS[creature.skills[s.id]].label.split(' ')[1]}`)
+        .join(', ') || 'Nenhuma treinada';
+
+      const abLines = creature.abilities.map(entry => {
+        const d = CREATURE_ABILITIES_DATA.find(x => x.id === entry.id);
+        if (!d) return '';
+        const cost = getAbilityPlCost(entry.tier, entry.id);
+        const tag = entry.tier === 'esp' ? `ESPECIAL - ${cost} PL` : `Padrão - ${cost} PL`;
+        return `  • ${d.name} (${tag}): ${entry.tier === 'esp' ? d.esp : d.std}`;
+      }).join('\n') || '  • Nenhuma habilidade selecionada';
+
+      const sb = [
+        `====================================================`,
+        `${(creature.name || 'CRIATURA SEM NOME').toUpperCase()} — ND ${st.nd} (${creature.type || 'Entidade'})`,
+        `====================================================`,
+        `PR: ${creature.pr}/${st.maxPr}  |  PL: ${creature.pl}/${st.maxPl}  |  Defesa: ${st.defense}  |  Deslocamento: ${st.speed}m (${st.squares}q)`,
+        `Atributos: Forma d${creature.attrs.forma} (${st.forma}) | Presença d${creature.attrs.presenca} (${st.presenca}) | Poder d${creature.attrs.poder} (${st.poder})`,
+        `Presença Horripilante: Vontade DT ${st.phDt} ou ${st.phDiceCount}d${st.phDieSides}+${st.halfNd} dano em PD`,
+        `XP Adquirido (v4): ${st.xpDiceCount}d${st.xpDieSides}+${st.nd} XP`,
+        `Perícias Treinadas: ${trainedSkills}`,
+        `Ataque Básico: ${creature.atkName || 'Ataque'} (${creature.atkDie} + RA)`,
+        `Habilidades:`,
+        abLines,
+        `Modus Operandi: ${creature.modus || '—'}`
+      ].join('\n');
+
+      document.getElementById('statblock-preview').value = sb;
+    }
+
+    function copyStatblockText() {
+      updateStatblockPreview();
+      const ta = document.getElementById('statblock-preview');
+      ta.select();
+      document.execCommand('copy');
+      showToast('Statblock copiado para a área de transferência!', '📋');
+    }
+
+    function saveToBestiary() {
+      saveCurrentState();
+      const copy = JSON.parse(JSON.stringify(creature));
+      if (!copy.name) copy.name = `Criatura ND ${copy.nd}`;
+      const idx = bestiary.findIndex(x => x.id === copy.id);
+      if (idx >= 0) bestiary[idx] = copy;
+      else bestiary.unshift(copy);
+      localStorage.setItem('soulless_v4_bestiary', JSON.stringify(bestiary));
+      renderBestiary();
+      showToast(`"${copy.name}" salva no Bestiário Local!`, '📌');
+    }
+
+    function loadFromBestiary(id) {
+      const found = bestiary.find(x => x.id === id);
+      if (!found) return;
+      creature = JSON.parse(JSON.stringify(found));
+      syncInputsFromState();
+      renderAttributes();
+      renderSkills();
+      renderConditions();
+      recalculateAll();
+      switchTab('combat');
+      showToast(`Criatura "${creature.name}" carregada!`, '👁️');
+    }
+
+    function deleteFromBestiary(id) {
+      bestiary = bestiary.filter(x => x.id !== id);
+      localStorage.setItem('soulless_v4_bestiary', JSON.stringify(bestiary));
+      renderBestiary();
+    }
+
+    function restoreSampleCreatures() {
+      bestiary = getSampleCreatures();
+      localStorage.setItem('soulless_v4_bestiary', JSON.stringify(bestiary));
+      renderBestiary();
+      showToast('Criaturas de exemplo restauradas no Bestiário!', '↻');
+    }
+
+    function renderBestiary() {
+      const container = document.getElementById('bestiary-cards');
+      if (bestiary.length === 0) {
+        container.innerHTML = `<div style="font-size:0.78rem; color:var(--text-dim); font-style:italic;">Bestiário vazio. Clique em "Restaurar Exemplos" ou salve a criatura atual.</div>`;
+        return;
+      }
+
+      container.innerHTML = bestiary.map(c => `
+        <div class="sub-box" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.5rem;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.86rem; color:#fff;">${c.name}</strong>
+              <span class="pill font-mono" style="color:var(--crimson-300); border-color:rgba(239,68,68,0.45);">ND ${c.nd}</span>
+            </div>
+            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:0.15rem;">${c.type || 'Entidade'}</div>
+            <div class="font-mono" style="font-size:0.68rem; color:var(--text-dim); margin-top:0.35rem;">
+              Forma d${c.attrs.forma} • Presença d${c.attrs.presenca} • Poder d${c.attrs.poder}
+            </div>
+          </div>
+          <div style="display:flex; gap:0.4rem;">
+            <button class="btn-xs btn-primary" style="flex:1;" onclick="loadFromBestiary('${c.id}')">Carregar Ficha</button>
+            <button class="btn-xs" onclick="deleteFromBestiary('${c.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // PERSISTÊNCIA, IMPORT/EXPORT & UTILITÁRIOS
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      document.getElementById(`tab-btn-${tabId}`).classList.add('active');
+      if (tabId === 'bestiary') {
+        renderBestiary();
+        updateStatblockPreview();
+      }
+    }
+
+    function saveCurrentState() {
+      creature.name = document.getElementById('cr-name').value;
+      creature.type = document.getElementById('cr-type').value;
+      creature.atkName = document.getElementById('cr-atk-name').value;
+      creature.atkDie = document.getElementById('cr-atk-die').value;
+      creature.modus = document.getElementById('cr-modus').value;
+      try {
+        localStorage.setItem('soulless_v4_active_creature', JSON.stringify(creature));
+      } catch (e) { console.warn(e); }
+    }
+
+    function loadCurrentState() {
+      try {
+        const raw = localStorage.getItem('soulless_v4_active_creature');
+        if (raw) {
+          creature = { ...createDefaultCreature(), ...JSON.parse(raw) };
+        } else if (bestiary.length > 0) {
+          creature = JSON.parse(JSON.stringify(bestiary[0]));
+        }
+      } catch (e) { console.warn(e); }
+    }
+
+    function loadBestiary() {
+      try {
+        const raw = localStorage.getItem('soulless_v4_bestiary');
+        bestiary = raw ? JSON.parse(raw) : getSampleCreatures();
+      } catch (e) {
+        bestiary = getSampleCreatures();
+      }
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('cr-name').value = creature.name || '';
+      document.getElementById('cr-type').value = creature.type || '';
+      document.getElementById('cr-nd').value = creature.nd || 1;
+      document.getElementById('cr-half-cost').checked = !!creature.halfCostActive;
+      document.getElementById('cr-atk-name').value = creature.atkName || 'Garras Sombrias';
+      document.getElementById('cr-atk-die').value = creature.atkDie || '1d6';
+      document.getElementById('cr-modus').value = creature.modus || '';
+    }
+
+    function exportCreatureJSON() {
+      saveCurrentState();
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(creature, null, 2));
+      const a = document.createElement('a');
+      const slug = (creature.name || 'criatura').toLowerCase().replace(/\s+/g, '_');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `soulless_v4_criatura_${slug}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Criatura exportada em JSON!', '💾');
+    }
+
+    function importCreatureJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          creature = { ...createDefaultCreature(), ...parsed };
+          syncInputsFromState();
+          renderAttributes();
+          renderSkills();
+          renderConditions();
+          recalculateAll();
+          showToast('Criatura importada com sucesso!', '📂');
+        } catch (err) {
+          showToast('Erro ao importar JSON.', '❌');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    let resetPending = false;
+    function resetCreature() {
+      if (!resetPending) {
+        resetPending = true;
+        showToast('Clique novamente em Nova Criatura para confirmar.', '⚠️');
+        setTimeout(() => { resetPending = false; }, 3500);
+        return;
+      }
+      creature = createDefaultCreature();
+      syncInputsFromState();
+      renderAttributes();
+      renderSkills();
+      renderConditions();
+      recalculateAll();
+      showToast('Nova ficha de criatura criada!', '👁️');
+    }
+
+    let toastTimer;
+    function showToast(msg, icon = '👁️') {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 4300);
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>

@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOULLESS RPG v4 — Ficha Automatizada de Jogador</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            abyss: {
+              950: '#07080b',
+              900: '#0b0c10',
+              850: '#13151c',
+              800: '#1a1d27',
+              700: '#252a38',
+            },
+            crimson: {
+              400: '#f87171',
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
+              900: '#7f1d1d',
+              950: '#350a0a',
+            },
+            soul: {
+              300: '#c4b5fd',
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              900: '#4c1d95',
+              950: '#1e1035',
+            },
+            gold: {
+              300: '#fde68a',
+              400: '#fbbf24',
+              500: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0c10;
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.13) 0%, transparent 45%),
+        radial-gradient(circle at 88% 12%, rgba(220, 38, 38, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0c10; }
+    ::-webkit-scrollbar-thumb { background: #252a38; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+    .panel {
+      background: #13151c;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(220, 38, 38, 0.25));
+      border-color: rgba(167, 139, 250, 0.65);
+      color: #fff;
+    }
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .no-print { display: none !important; }
+      .panel { background: #fff !important; border: 1px solid #ccc !important; color: #111 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-soul-600 selection:text-white pb-24">
+
+  <!-- TOAST DE NOTIFICAÇÃO -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none no-print">
+    <div class="bg-abyss-800 border border-soul-400/50 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-medium max-w-md">
+      <span id="toast-icon" class="text-soul-400 text-lg shrink-0">🕯️</span>
+      <span id="toast-msg">Ação executada</span>
+    </div>
+  </div>
+
+  <!-- MODAL HISTÓRICO DE EVOLUÇÃO POR NÍVEL (ACÚMULO PROGRESSIVO) -->
+  <div id="history-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-abyss-850 border border-soul-500/40 rounded-2xl max-w-4xl w-full p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
+        <div>
+          <h3 class="font-display text-base sm:text-lg font-bold text-white">📈 HISTÓRICO DE EVOLUÇÃO POR NÍVEL (ACÚMULO PROGRESSIVO)</h3>
+          <p class="text-xs text-slate-400">
+            A ordem dos fatores afeta o produto: cada nível registra o ganho exato daquele degrau sem alterar níveis passados.
+          </p>
+        </div>
+        <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-white text-base font-bold px-2.5 py-1 rounded-lg bg-abyss-900">✕</button>
+      </div>
+
+      <div class="bg-abyss-900/90 border border-soul-400/30 rounded-xl p-3 text-xs text-slate-300 space-y-1 shrink-0">
+        <div>• <strong>Nível 1 (Base da Psique):</strong> PF = Base + Corpo | PD = Base + Mente | LL = Base + Alma</div>
+        <div>• <strong>Cada Nível Seguinte (2..20):</strong> +PF = <code>1 + Corpo + Físico</code> (+ Desgarrado) | +PD = <code>Alma + Mente</code> (+ Encarnado) | +LL = <code>Social + Vontade</code> (+ Insano)</div>
+      </div>
+
+      <div class="overflow-y-auto flex-1 border border-white/10 rounded-xl">
+        <table class="w-full text-left border-collapse text-xs font-mono">
+          <thead class="bg-abyss-900 text-slate-400 sticky top-0">
+            <tr>
+              <th class="p-2.5 border-b border-white/10">Nível</th>
+              <th class="p-2.5 border-b border-white/10">Marcos do Nível</th>
+              <th class="p-2.5 border-b border-white/10 text-crimson-400">+PF no Nível</th>
+              <th class="p-2.5 border-b border-white/10 text-sky-400">+PD no Nível</th>
+              <th class="p-2.5 border-b border-white/10 text-soul-300">+LL no Nível</th>
+              <th class="p-2.5 border-b border-white/10 text-right">Acumulado (PF / PD / LL)</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 shrink-0">
+        <button onclick="recalculateAllHistoryFromCurrent()" class="px-3.5 py-2 rounded-xl bg-amber-600/25 hover:bg-amber-600/40 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+          🔄 Recalcular Todos os Níveis com Stats Atuais
+        </button>
+        <div class="flex gap-2">
+          <button onclick="levelUpCharacter()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            ⬆️ Subir de Nível (+1)
+          </button>
+          <button onclick="closeHistoryModal()" class="px-4 py-2 rounded-xl bg-abyss-800 hover:bg-abyss-700 text-slate-200 text-xs font-bold transition">
+            Concluir
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABEÇALHO -->
+  <header class="sticky top-0 z-40 bg-abyss-900/95 backdrop-blur-md border-b border-white/10 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-soul-600 via-crimson-600 to-abyss-950 flex items-center justify-center shadow-lg border border-soul-400/40">
+          <span class="text-lg">🕯️</span>
+        </div>
+        <div>
+          <h1 class="font-display text-base sm:text-xl font-extrabold tracking-wider text-white leading-none">
+            SOULLESS <span class="text-soul-400">RPG</span> <span class="text-[11px] font-mono bg-soul-600/25 text-soul-300 border border-soul-500/40 px-1.5 py-0.5 rounded ml-1">v4 • JOGADOR</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">Ficha Automatizada • Acúmulo Progressivo por Nível & Regras Oficiais</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openHistoryModal()" class="px-3 py-1.5 rounded-lg bg-soul-600/25 hover:bg-soul-600/40 border border-soul-400/45 text-xs font-bold text-soul-200 transition">
+          📈 Histórico de Níveis
+        </button>
+        <button onclick="exportCharacterJSON()" class="px-3 py-1.5 rounded-lg bg-abyss-800 hover:bg-abyss-700 border border-white/10 text-xs font-medium text-slate-200 transition">
+          Exportar JSON
+        </button>
+        <label class="px-3 py-1.5 rounded-lg bg-abyss-800 hover:bg-abyss-700 border border-white/10 text-xs font-medium text-slate-300 transition cursor-pointer">
+          Importar
+          <input type="file" accept=".json" class="hidden" onchange="importCharacterJSON(event)" />
+        </label>
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-abyss-800 hover:bg-abyss-700 border border-white/10 text-xs font-medium text-slate-300 transition">
+          Imprimir
+        </button>
+        <button onclick="resetCharacterSheet()" class="px-3 py-1.5 rounded-lg bg-crimson-950/80 hover:bg-crimson-900 border border-crimson-500/40 text-xs font-medium text-crimson-300 transition">
+          Resetar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- 1. IDENTIDADE, PSIQUE, NÍVEL & PROGRESSÃO (PP. 6-7, 28-29) -->
+    <section class="panel rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Dados do Personagem (7 cols) -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-5">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nome do Personagem</label>
+            <input type="text" id="pc-name" placeholder="Ex: Kaelen Vance" class="w-full bg-abyss-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-soul-400" oninput="saveSheet()" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Psique (p. 7)</label>
+            <select id="pc-psyche" onchange="onPsycheChange()" class="w-full bg-abyss-900 border border-soul-400/40 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none">
+              <option value="instintivo">Instintivo</option>
+              <option value="racional">Racional</option>
+              <option value="adaptavel">Adaptável</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-soul-300 mb-1">Nível (1–20)</label>
+            <input type="number" id="pc-level" min="1" max="20" value="1" onchange="onManualLevelChange()" class="w-full bg-abyss-900 border border-soul-400/50 rounded-xl px-2.5 py-2 text-sm font-mono font-bold text-soul-300 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-gold-300 mb-1">XP Atual</label>
+            <div class="flex items-center bg-abyss-900 border border-white/10 rounded-xl px-2 py-2 text-xs font-mono">
+              <input type="number" id="pc-xp" min="0" value="0" oninput="saveSheet()" class="w-full bg-transparent text-white font-bold focus:outline-none" />
+              <span id="pc-xp-next" class="text-slate-500 shrink-0">/4</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles de Evolução Progressiva & Habilidade de Psique (5 cols) -->
+        <div class="lg:col-span-5 bg-abyss-900 border border-soul-500/30 rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span id="psyche-ability-title" class="text-xs font-bold text-soul-300">Impulso Inabalável (Instintivo)</span>
+              <p id="psyche-ability-desc" class="text-[11px] text-slate-300 leading-snug mt-0.5">
+                Se falhar em um teste, pode gastar 2 PD e 1 PF para refazer o teste.
+              </p>
+            </div>
+            <button onclick="usePsycheAbility()" class="px-2.5 py-1.5 rounded-lg bg-soul-600 hover:bg-soul-500 text-white text-[11px] font-bold shrink-0 transition">
+              ⚡ Ativar Psique
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] font-mono text-slate-400">
+              Ganho próximo nível:
+              <span id="next-lvl-preview" class="text-emerald-300 font-bold">+2 PF | +2 PD | +1 LL</span>
+            </div>
+            <button onclick="levelUpCharacter()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-soul-600 hover:from-emerald-500 hover:to-soul-500 text-white text-xs font-bold shadow transition">
+              ⬆️ Subir de Nível (+1)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Marcos de Nível & Interlúdio -->
+      <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-[11px]">
+          <span class="font-bold uppercase text-slate-400">Marco do Nível Atual:</span>
+          <span id="current-level-milestone" class="font-mono px-2.5 py-0.5 rounded bg-soul-950 border border-soul-500/40 text-soul-200">
+            Nível 1: Habilidade de Psique
+          </span>
+          <button onclick="openHistoryModal()" class="text-soul-300 hover:text-white underline font-medium">
+            Ver/Editar Histórico de Níveis
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Interlúdio (4 ações):</span>
+          <button onclick="shortRest()" class="px-2.5 py-1 rounded-lg bg-abyss-800 hover:bg-emerald-950 border border-white/10 text-[11px] text-emerald-300 font-semibold transition" title="1d4 + dado de Corpo em PF, 1d4 + dado de Mente em PD, +1 PM">
+            ⛺ Descanso Curto
+          </button>
+          <button onclick="longRest()" class="px-2.5 py-1 rounded-lg bg-abyss-800 hover:bg-soul-950 border border-white/10 text-[11px] text-soul-300 font-semibold transition" title="Maximiza PF e PD, recupera +2 PM">
+            🛏️ Descanso Longo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ATRIBUTOS & STATUS DERIVADOS (PF, PD, LL, PM, DEFESA, LIMITE POR RODADA) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- ATRIBUTOS & STATUS SECUNDÁRIOS (5 cols) -->
+      <section class="lg:col-span-5 panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h2 class="font-display text-base font-bold tracking-wider text-white">ATRIBUTOS (BASE d6)</h2>
+            <span id="attr-points-badge" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-abyss-900 border border-soul-400/40 text-soul-300">
+              Passos: 0 / 2
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 mb-3">
+            Inicia em <strong>d6 (Val 1)</strong> + 2 passos (máx. d10 no nv. 1; baixar 1 para d4 dá +1 passo). Níveis 4, 9, 14 e 19 dão +2 passos cada.
+          </p>
+          <div id="attributes-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Defesa Física, Deslocamento, Inventário & Pontos de Morte -->
+        <div class="pt-3 border-t border-white/10 grid grid-cols-2 gap-2.5">
+          <div class="bg-abyss-900 border border-soul-500/30 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase text-soul-300">Defesa Física</div>
+            <div id="stat-def" class="text-xl font-mono font-extrabold text-white mt-0.5">3</div>
+            <div id="stat-def-sub" class="text-[9px] font-mono text-slate-400">2 + Corpo + Físico + Reflexos</div>
+          </div>
+
+          <div class="bg-abyss-900 border border-crimson-500/30 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase text-crimson-400">Deslocamento</div>
+            <div id="stat-speed" class="text-xl font-mono font-extrabold text-white mt-0.5">4m</div>
+            <div id="stat-speed-sub" class="text-[9px] font-mono text-slate-400">2 quad. (1,5m)</div>
+          </div>
+
+          <div class="bg-abyss-900 border border-amber-500/30 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase text-amber-300">Carga / Inventário</div>
+            <div id="stat-weight" class="text-lg font-mono font-extrabold text-white mt-0.5">0 / 1</div>
+            <div class="text-[9px] font-mono text-slate-400">⌊Nível/2⌋ + Corpo + Físico</div>
+          </div>
+
+          <!-- Pontos de Morte (PM) -->
+          <div class="bg-abyss-900 border border-rose-500/40 rounded-xl p-2.5 flex flex-col items-center justify-between">
+            <div class="text-[10px] font-bold uppercase text-rose-300">Pontos de Morte (PM)</div>
+            <div class="flex items-center gap-2 mt-1">
+              <button onclick="adjustPool('pm', -1)" class="w-6 h-6 rounded bg-abyss-800 hover:bg-crimson-950 text-crimson-300 font-mono font-bold text-xs border border-white/10">-</button>
+              <span class="font-mono font-extrabold text-base text-white"><span id="curr-pm">1</span>/<span id="max-pm">1</span></span>
+              <button onclick="adjustPool('pm', 1)" class="w-6 h-6 rounded bg-abyss-800 hover:bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-white/10">+</button>
+            </div>
+            <div class="text-[9px] font-mono text-slate-400">Alma + ⌊Corpo/2⌋</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECURSOS VITAIS: PF, PD, LOUCURA (LL) & LIMITE POR RODADA (7 cols) -->
+      <section class="lg:col-span-7 panel rounded-2xl p-5 flex flex-col justify-between space-y-3.5">
+
+        <!-- Pontos de Físico (PF) -->
+        <div class="bg-abyss-900 border border-crimson-500/40 rounded-xl p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-crimson-400">Pontos de Físico (PF — Acúmulo Progressivo)</h3>
+              <p id="pf-formula-desc" class="text-[10px] font-mono text-slate-400">Base Psique + Soma dos ganhos (1 + Corpo + Físico) por nível</p>
+            </div>
+            <button onclick="maximizePool('pf')" class="text-[11px] text-slate-400 hover:text-white underline">Maximizar PF</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="adjustPool('pf', -5, false)" class="px-2.5 py-1 rounded-lg bg-abyss-800 hover:bg-crimson-950 text-crimson-300 font-mono font-bold text-xs border border-white/10" title="Dano externo (não consome limite de rodada)">-5 Dano</button>
+            <button onclick="adjustPool('pf', -1, false)" class="px-2.5 py-1 rounded-lg bg-abyss-800 hover:bg-crimson-950 text-crimson-300 font-mono font-bold text-xs border border-white/10">-1</button>
+            <button onclick="spendSkillCost('pf', 2)" class="px-2.5 py-1 rounded-lg bg-amber-950/80 hover:bg-amber-900 text-amber-200 font-mono font-bold text-xs border border-amber-500/40" title="Gasto de Habilidade (conta no limite da rodada)">-2 Hab.</button>
+
+            <div class="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 bg-abyss-950 py-1 px-3 rounded-xl border border-white/10 font-mono">
+              <input type="number" id="curr-pf" value="21" class="w-14 bg-transparent text-right text-lg font-extrabold text-crimson-400 focus:outline-none" oninput="updateBars()" />
+              <span class="text-slate-500">/</span>
+              <span id="max-pf" class="text-base font-bold text-slate-300">21</span>
+            </div>
+
+            <button onclick="adjustPool('pf', 1, false)" class="px-2.5 py-1 rounded-lg bg-abyss-800 hover:bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-white/10">+1</button>
+            <button onclick="adjustPool('pf', 5, false)" class="px-2.5 py-1 rounded-lg bg-abyss-800 hover:bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-white/10">+5</button>
+          </div>
+          <div class="w-full h-1.5 bg-abyss-950 rounded-full overflow-hidden">
+            <div id="bar-pf" class="h-full bg-gradient-to-r from-crimson-700 to-crimson-400 transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Pontos de Determinação (PD) -->
+        <div class="bg-abyss-900 border border-sky-500/40 rounded-xl p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Pontos de Determinação (PD — Acúmulo Progressivo)</h3>
+              <p id="pd-formula-desc" class="text-[10px] font-mono text-slate-400">Base Psique + Soma dos ganhos (Alma + Mente) por nível</p>
+            </div>
+            <button onclick="maximizePool('pd')" class="text-[11px] text-slate-400 hover:text-white underline">Maximizar PD</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="adjustPool('pd', -5, false)" class="px-2.5 py-1 rounded-lg bg-abyss-800 hover:bg-crimson-950 text-crimson-300 font-mono font-bold text-xs border border-white/10" title="Dano mental externo (não consome limite de rodada)">-5 Mental</button>
+            <button onclick="spendSkillCost('pd', 2)" class="px-2.5 py-1 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-200 font-mono font-bold text-xs border border-sky-500/40" title="Gasto de Habilidade (conta no limite da rodada)">-2 Hab.</button>
+            <button onclick="spendSkillCost('pd', 5)" class="px-2.5 py-1 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-200 font-mono font-bold text-xs border border-sky-500/40">-5 Hab.</button>
+
+            <div class="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 bg-abyss-950 py-1 px-3 rounded-xl border border-white/10 font-mono">
+              <input type="number" id="curr-pd" value="13" class="w-14 bg-transparent text-right text-lg font-extrabold text-sky-400 focus:outline-none" oninput="updateBars()" />
+              <span class="text-slate-500">/</span>
+              <span id="max-pd" class="text-base font-bold text-slate-300">13</span>
+            </div>
+
+            <button onclick="adjustPool('pd', 2, false)" class="px-2.5 py-1 rounded-lg bg-abyss-800 hover:bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-white/10">+2</button>
+            <button onclick="adjustPool('pd', 5, false)" class="px-2.5 py-1 rounded-lg bg-abyss-800 hover:bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-white/10">+5</button>
+          </div>
+          <div class="w-full h-1.5 bg-abyss-950 rounded-full overflow-hidden">
+            <div id="bar-pd" class="h-full bg-gradient-to-r from-sky-600 to-cyan-400 transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Loucura Acumulada & Limite de Loucura (LL) + Teto de Gasto por Rodada -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <!-- Loucura (7 cols) -->
+          <div class="sm:col-span-7 bg-abyss-900 border border-soul-500/40 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-soul-300">Loucura / Limite (LL)</span>
+              <span class="text-[9px] font-mono text-slate-400">+Social+Vontade/nv</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustPool('madness', -1, false)" class="px-2 py-1 rounded bg-abyss-800 hover:bg-emerald-950 text-emerald-300 font-mono font-bold text-xs border border-white/10">-1</button>
+              <div class="flex-1 flex items-center justify-center gap-1 bg-abyss-950 py-1 px-2 rounded-lg border border-white/10 font-mono">
+                <input type="number" id="curr-madness" value="0" min="0" class="w-12 bg-transparent text-right text-base font-extrabold text-soul-300 focus:outline-none" oninput="updateBars()" />
+                <span class="text-slate-500">/</span>
+                <span id="max-ll" class="text-sm font-bold text-slate-300">9</span>
+              </div>
+              <button onclick="adjustPool('madness', 1, false)" class="px-2 py-1 rounded bg-abyss-800 hover:bg-soul-950 text-soul-300 font-mono font-bold text-xs border border-white/10">+1</button>
+              <button onclick="adjustPool('madness', 2, false)" class="px-2 py-1 rounded bg-abyss-800 hover:bg-soul-950 text-soul-300 font-mono font-bold text-xs border border-white/10">+2</button>
+            </div>
+            <div class="w-full h-1.5 bg-abyss-950 rounded-full overflow-hidden">
+              <div id="bar-ll" class="h-full bg-gradient-to-r from-soul-600 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Limite de Gasto de PF/PD por Rodada (5 cols) -->
+          <div class="sm:col-span-5 bg-abyss-900 border border-amber-500/35 rounded-xl p-3 flex flex-col justify-between space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase text-amber-300">Teto Hab./Rodada</span>
+              <button onclick="resetRoundSpend()" class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold transition">
+                Nova Rodada
+              </button>
+            </div>
+            <div class="flex items-baseline justify-between font-mono">
+              <span class="text-lg font-extrabold text-white"><span id="round-spent">0</span> / <span id="round-limit">6</span></span>
+              <span class="text-[9px] text-slate-400">4+Mente+Corpo</span>
+            </div>
+            <div class="text-[9px] text-slate-400 leading-tight">
+              Bloqueia apenas gastos de habilidades; danos externos não contam.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. MOTOR DE ROLAGEM (NORMAL, VANTAGEM, DESVANTAGEM, RA & ROLAGENS INSANAS) -->
+    <section class="panel rounded-2xl p-5 border border-soul-500/25 shadow-xl no-print">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-base font-bold tracking-wider text-white">🎲 MOTOR DE ROLAGEM v4 & ROLAGENS INSANAS</h2>
+              <p class="text-xs text-slate-400">
+                1 Atributo + até 2 Perícias • <strong>Normal:</strong> 2 maiores (extrai <strong>RA</strong>) • <strong>Vantagem:</strong> todos os dados • <strong>Desvantagem:</strong> 2 menores.
+              </p>
+            </div>
+            <span id="last-ra-badge" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-soul-950 border border-soul-400/40 text-soul-200">
+              Última RA: 0
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Atributo</label>
+              <select id="roll-attr" class="w-full bg-abyss-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="corpo">Corpo</option>
+                <option value="mente">Mente</option>
+                <option value="social">Social</option>
+                <option value="alma">Alma</option>
+                <option value="none">Nenhum</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Perícia 1</label>
+              <select id="roll-sk1" class="w-full bg-abyss-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Perícia 2</label>
+              <select id="roll-sk2" class="w-full bg-abyss-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Modo</label>
+              <select id="roll-mode" class="w-full bg-abyss-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white">
+                <option value="normal">Normal (2 Maiores)</option>
+                <option value="advantage">Vantagem (Todos)</option>
+                <option value="disadvantage">Desvantagem (2 Menores)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Modificador / Dado Extra</label>
+              <input type="text" id="roll-mod" value="0" placeholder="Ex: +2 ou 1d8" class="w-full bg-abyss-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Dificuldade (DT)</label>
+              <input type="number" id="roll-dt" value="0" placeholder="0 = Livre" class="w-full bg-abyss-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs font-mono text-white" />
+            </div>
+            <div class="flex items-end">
+              <button onclick="executeRoll(false)" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-soul-600 to-crimson-600 hover:from-soul-500 hover:to-crimson-500 text-white text-xs font-bold shadow transition">
+                🎲 Rolar Teste
+              </button>
+            </div>
+          </div>
+
+          <!-- Rolagem Insana (p. 27) -->
+          <div class="bg-soul-950/60 border border-soul-500/35 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] text-slate-300">
+              <strong class="text-soul-300">Rolagem Insana (p. 27):</strong> Concede <strong>Vantagem</strong>, mas soma
+              <span id="insane-next-cost" class="font-mono font-bold text-fuchsia-300">+1</span> Loucura
+              (usos na cena: <span id="insane-uses-count" class="font-mono font-bold text-white">0</span> / <span id="insane-uses-max" class="font-mono">1</span> Social).
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="resetInsaneScene()" class="text-[10px] text-slate-400 hover:text-white underline">Nova Cena</button>
+              <button onclick="executeRoll(true)" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold transition">
+                👁️ Rolagem Insana
+              </button>
+            </div>
+          </div>
+
+          <div id="roll-output" class="bg-abyss-950 border border-white/10 rounded-xl p-3.5 text-center text-xs text-slate-500">
+            Configure os dados acima ou clique em 🎲 ao lado de qualquer perícia.
+          </div>
+        </div>
+
+        <!-- Histórico de Rolagens & Ações Complexas (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-3">
+          <div class="bg-abyss-900 border border-white/10 rounded-xl p-3 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">⚖️ Regras Rápidas de Cena (p. 50)</div>
+            <ul class="text-[11px] text-slate-300 space-y-1 leading-snug">
+              <li>• <strong>Ação Complexa:</strong> Ocorre no fim da rodada com <strong>Desvantagem</strong>; se passar, age como <strong>Sucesso Crítico</strong>; se falhar, perde <strong>2 PF e 1 PD</strong>.</li>
+              <li>• <strong>Repetição:</strong> Fazer a mesma ação 3+ vezes na rodada dá <strong>Desvantagem</strong>.</li>
+              <li>• <strong>Preparação:</strong> +1 por ação gasta (máximo +4).</li>
+            </ul>
+          </div>
+
+          <div class="bg-abyss-950 border border-white/10 rounded-xl p-3 space-y-1.5 flex-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Histórico de Rolagens & Eventos</span>
+              <button onclick="clearRollLog()" class="text-[10px] text-slate-500 hover:text-slate-300">Limpar</button>
+            </div>
+            <div id="roll-log" class="max-h-32 overflow-y-auto space-y-1 text-[11px] font-mono text-slate-300">
+              <div class="text-slate-600 italic">Nenhuma rolagem registrada ainda...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ABAS DE CONTEÚDO COMPLETO v4 -->
+    <nav class="flex flex-wrap gap-2 border-b border-white/10 pb-3 no-print">
+      <button onclick="switchTab('skills')" id="tab-btn-skills" class="tab-btn tab-active px-3.5 py-2 rounded-xl border border-white/10 text-xs font-semibold text-slate-300 transition">
+        📚 Perícias (19)
+      </button>
+      <button onclick="switchTab('specs')" id="tab-btn-specs" class="tab-btn px-3.5 py-2 rounded-xl border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition">
+        🎭 Especializações (53)
+      </button>
+      <button onclick="switchTab('general')" id="tab-btn-general" class="tab-btn px-3.5 py-2 rounded-xl border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition">
+        ⚡ Hab. Gerais (36)
+      </button>
+      <button onclick="switchTab('soul')" id="tab-btn-soul" class="tab-btn px-3.5 py-2 rounded-xl border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition">
+        🔮 Alma & Encarnação
+      </button>
+      <button onclick="switchTab('arsenal')" id="tab-btn-arsenal" class="tab-btn px-3.5 py-2 rounded-xl border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition">
+        ⚔️ Arsenal & Itens
+      </button>
+      <button onclick="switchTab('wounds')" id="tab-btn-wounds" class="tab-btn px-3.5 py-2 rounded-xl border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition">
+        🩸 Ferimentos & Condições
+      </button>
+      <button onclick="switchTab('relations')" id="tab-btn-relations" class="tab-btn px-3.5 py-2 rounded-xl border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition">
+        🤝 Relações & Investigação
+      </button>
+    </nav>
+
+    <!-- ABA 1: 19 PERÍCIAS -->
+    <section id="tab-skills" class="tab-panel panel rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-display text-base font-bold text-white">PERÍCIAS (19 PERÍCIAS • PP. 26–27)</h3>
+          <p class="text-xs text-slate-400">
+            Pool Total: <code>2 + Mente</code> + treinamentos gratuitos de Especialização + marcos de nível (5, 11, 15, 18) + <strong>Estudo Geral</strong> (<code>2 + Mente</code> por compra).
+          </p>
+        </div>
+        <div class="bg-abyss-900 px-3.5 py-2 rounded-xl border border-soul-400/35 text-xs font-mono">
+          Pontos Gastos: <strong id="sk-spent" class="text-emerald-400">0</strong> / <strong id="sk-total" class="text-soul-300">3</strong>
+        </div>
+      </div>
+      <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ABA 2: 53 ESPECIALIZAÇÕES -->
+    <section id="tab-specs" class="tab-panel hidden panel rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-display text-base font-bold text-white">ESPECIALIZAÇÕES (53 OPÇÕES • PP. 8–26)</h3>
+          <p class="text-xs text-slate-400">
+            Adquiridas nos níveis <strong>2, 7, 12 e 17</strong> (ou via mestre). A 1ª vez que pega uma especialização concede +1 treinamento gratuito na perícia indicada; pegar novamente escala o efeito.
+          </p>
+        </div>
+        <input type="text" id="spec-search" placeholder="🔍 Buscar especialização..." oninput="renderSpecsCatalog()" class="w-full sm:w-64 bg-abyss-900 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-soul-400" />
+      </div>
+
+      <div id="active-specs-box" class="bg-abyss-900/80 border border-soul-500/30 rounded-xl p-3 space-y-2">
+        <div class="text-xs font-bold uppercase text-soul-300">Especializações Adquiridas no Personagem:</div>
+        <div id="active-specs-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="specs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ABA 3: HABILIDADES GERAIS -->
+    <section id="tab-general" class="tab-panel hidden panel rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-display text-base font-bold text-white">HABILIDADES GERAIS (PP. 30–33)</h3>
+          <p class="text-xs text-slate-400">
+            Adquiridas nos níveis <strong>3, 8, 13 e 16</strong>. Inclui <em>Estudo Geral</em> (<code>+2 + Mente</code> pontos de perícia por compra), <em>Coordenação Otimizada</em> e <em>Imune a Loucura</em> automáticos.
+          </p>
+        </div>
+        <input type="text" id="gen-search" placeholder="🔍 Filtrar habilidades gerais..." oninput="renderGeneralCatalog()" class="w-full sm:w-64 bg-abyss-900 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-soul-400" />
+      </div>
+      <div id="general-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ABA 4: HABILIDADES DE ALMA, ENCARNAÇÃO & TÉCNICAS DE ALMA -->
+    <section id="tab-soul" class="tab-panel hidden panel rounded-2xl p-5 space-y-6">
+      <!-- Encarnação (pp. 34-35) -->
+      <div class="bg-gradient-to-r from-soul-950/90 via-abyss-900 to-crimson-950/70 border border-soul-400/40 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base font-bold text-white">🔥 ENCARNAÇÃO (NÍVEL 20 OU ANTECIPADA • PP. 34–35)</h3>
+            <p class="text-xs text-slate-300">
+              Custa <strong>10 PD + 1 Ação</strong>. Duração: <strong>Valor de Alma</strong> rodadas. Antes do Nível 20, os dados de bônus caem em 2 passos (d12→d8, d8→d4).
+            </p>
+          </div>
+          <button onclick="activateIncarnation()" class="px-4 py-2 rounded-xl bg-soul-600 hover:bg-soul-500 text-white text-xs font-bold shadow transition">
+            ⚡ Ativar Encarnação (-10 PD)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <label class="bg-abyss-950/80 border border-white/10 rounded-xl p-3 cursor-pointer hover:border-soul-400/50 transition">
+            <div class="flex items-center gap-2">
+              <input type="radio" name="incarnation-type" value="transformacao" onchange="onIncarnationChange(this.value)" />
+              <span class="font-bold text-xs text-crimson-300">Transformação</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">+1d12 (d8 antes nv.20) em testes de Corpo, Mente e Alma, e Redução de Dano igual ao valor de Alma.</p>
+          </label>
+          <label class="bg-abyss-950/80 border border-white/10 rounded-xl p-3 cursor-pointer hover:border-soul-400/50 transition">
+            <div class="flex items-center gap-2">
+              <input type="radio" name="incarnation-type" value="invocacao" onchange="onIncarnationChange(this.value)" />
+              <span class="font-bold text-xs text-sky-300">Invocação</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Cria criatura espiritual de <strong>ND = ⌊Nível/2⌋</strong> (1 ação para controlar ou age por instinto) e +1d8 em Vontade e Técnica de Alma.</p>
+          </label>
+          <label class="bg-abyss-950/80 border border-white/10 rounded-xl p-3 cursor-pointer hover:border-soul-400/50 transition">
+            <div class="flex items-center gap-2">
+              <input type="radio" name="incarnation-type" value="dominacao" onchange="onIncarnationChange(this.value)" />
+              <span class="font-bold text-xs text-soul-300">Dominação</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Cria dimensão com raio = <strong>Alma</strong>. Habilidades de Alma ganham Vantagem, ignoram alcance/visão e ganham +1 dado em Técnica de Alma.</p>
+          </label>
+        </div>
+      </div>
+
+      <!-- Guia de Criação de Técnicas de Alma (3 Habilidades Exclusivas, p. 36) -->
+      <div class="space-y-3">
+        <div>
+          <h4 class="font-display text-sm font-bold text-soul-300">✨ TÉCNICA DE ALMA — 3 HABILIDADES EXCLUSIVAS (P. 36)</h4>
+          <p class="text-xs text-slate-400">Crie suas 3 habilidades exclusivas (Fraca: 1–3 PD | Intermediária: 3–5 PD | Forte: 5–7 PD) e use-as direto com desconto automático de PD.</p>
+        </div>
+        <div id="soul-techniques-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Catálogo Oficial de Habilidades de Alma (pp. 33-34) -->
+      <div class="space-y-3 pt-4 border-t border-white/10">
+        <h4 class="font-display text-sm font-bold text-white">CATÁLOGO DE HABILIDADES DE ALMA (PP. 33–34)</h4>
+        <div id="soul-abilities-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ABA 5: ARSENAL, PROTEÇÕES & INVENTÁRIO (PP. 39-40) -->
+    <section id="tab-arsenal" class="tab-panel hidden panel rounded-2xl p-5 space-y-6">
+      <!-- Equipamento Atual & Rolar Dano com RA -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base font-bold text-white">🎒 INVENTÁRIO & EQUIPAMENTO DO PERSONAGEM</h3>
+            <p class="text-xs text-slate-400">Clique em "Rolar Dano (+RA)" nas armas equipadas para rolar automaticamente o dano somando sua última Rolagem Alta.</p>
+          </div>
+          <span id="inv-summary-badge" class="text-xs font-mono bg-abyss-900 px-3 py-1.5 rounded-xl border border-amber-500/35 text-amber-300">
+            Peso: 0 / 1
+          </span>
+        </div>
+        <div id="equipped-items-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Catálogo das 17 Armas Oficiais (p. 39) -->
+      <div class="space-y-3 pt-4 border-t border-white/10">
+        <h4 class="font-display text-sm font-bold text-crimson-400">⚔️ CATÁLOGO DE ARMAS (17 ARMAS • P. 39)</h4>
+        <div id="weapons-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Proteções & Itens Gerais (pp. 39-40) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4 border-t border-white/10">
+        <div class="lg:col-span-4 space-y-2.5">
+          <h4 class="font-display text-sm font-bold text-sky-300">🛡️ PROTEÇÕES (4 • P. 39)</h4>
+          <div id="armors-catalog-list" class="space-y-2"></div>
+        </div>
+        <div class="lg:col-span-8 space-y-2.5">
+          <h4 class="font-display text-sm font-bold text-emerald-300">🧭 ITENS GERAIS (16 ITENS • P. 40)</h4>
+          <div id="items-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 6: FERIMENTOS PERMANENTES & CONDIÇÕES (PP. 36-38) -->
+    <section id="tab-wounds" class="tab-panel hidden panel rounded-2xl p-5 space-y-6">
+      <!-- Calculadora de Ferimentos Permanentes (p. 36) -->
+      <div class="bg-abyss-900 border border-crimson-500/40 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base font-bold text-crimson-400">🩸 VERIFICADOR DE FERIMENTOS PERMANENTES (P. 36)</h3>
+            <p class="text-xs text-slate-400">Limiares calculados automaticamente pelo seu atributo <strong>Corpo</strong> e <strong>PF Máximos</strong>.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="wound-dmg-input" placeholder="Dano sofrido..." class="w-32 bg-abyss-950 border border-white/15 rounded-xl px-3 py-1.5 text-xs font-mono text-white" />
+            <button onclick="checkPermanentWound()" class="px-3 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-bold transition">
+              Verificar Dano
+            </button>
+          </div>
+        </div>
+
+        <div id="wound-thresholds-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs"></div>
+
+        <!-- Registro de Ferimentos Permanentes sofridos -->
+        <div class="pt-2 border-t border-white/10 space-y-2">
+          <div class="flex gap-2">
+            <input type="text" id="custom-wound-input" placeholder="Registrar ferimento permanente (ex: Cicatriz profunda no braço esquerdo - Gravidade Média)..." class="flex-1 bg-abyss-950 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white" />
+            <button onclick="addPermanentWoundRecord()" class="px-3 py-1.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-white/10 text-xs font-bold text-slate-200">+ Anotar</button>
+          </div>
+          <div id="permanent-wounds-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Condições Ativas (pp. 37-38) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-base font-bold text-white">⚠️ CONDIÇÕES (PP. 37–38)</h3>
+          <button onclick="clearConditions()" class="text-xs text-slate-400 hover:text-white underline">Limpar Todas</button>
+        </div>
+        <div id="conditions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ABA 7: RELAÇÕES & INVESTIGAÇÃO (PP. 48-49) -->
+    <section id="tab-relations" class="tab-panel hidden panel rounded-2xl p-5 space-y-6">
+      <!-- Mecânicas de Relação (p. 49) -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+          <div>
+            <h3 class="font-display text-base font-bold text-white">🤝 MECÂNICAS DE RELAÇÃO (P. 49)</h3>
+            <p class="text-xs text-slate-400">
+              Pool total = <code>2 × Social</code>. Cada ponto concede bônus (+1d6 a +1d20) e reduz 1 ponto ao usar. Se o alvo morrer, perde <strong>PD = 2 × valor do dado bônus</strong>!
+            </p>
+          </div>
+          <div class="bg-abyss-900 px-3.5 py-2 rounded-xl border border-soul-400/35 text-xs font-mono">
+            Pontos Distribuídos: <strong id="rel-spent" class="text-soul-300">0</strong> / <strong id="rel-max" class="text-white">2</strong>
+          </div>
+        </div>
+
+        <div class="bg-abyss-900 border border-white/10 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <div class="sm:col-span-5">
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Personagem / NPC</label>
+            <input type="text" id="rel-target-name" placeholder="Ex: Inspetor Helena" class="w-full bg-abyss-850 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Tipo de Vínculo</label>
+            <select id="rel-type" class="w-full bg-abyss-850 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <option value="positive">Positiva (Aliado/Afeto)</option>
+              <option value="negative">Negativa (Rival/Ódio)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Pontos (1–5)</label>
+            <input type="number" id="rel-points" min="1" max="5" value="1" class="w-full bg-abyss-850 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <button onclick="addRelation()" class="w-full py-1.5 px-3 rounded-lg bg-soul-600 hover:bg-soul-500 text-white text-xs font-bold transition">
+              + Adicionar
+            </button>
+          </div>
+        </div>
+
+        <div id="relations-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Calculadora de Investigação: Procurar Pistas (p. 48) -->
+      <div class="pt-4 border-t border-white/10 bg-abyss-900/80 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="font-display text-sm font-bold text-sky-300">🔎 INVESTIGAÇÃO: PROCURAR PISTAS (P. 48)</h4>
+            <p class="text-xs text-slate-400">Rola <strong>Mente + Percepção + Pesquisar</strong>: <code>⌊Resultado ÷ 2⌋ - 10 = Pistas</code>. Se der ≤ 0 pistas, perde 1 PD.</p>
+          </div>
+          <button onclick="rollSearchClues()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+            🎲 Procurar Pistas
+          </button>
+        </div>
+        <div id="clues-output" class="text-xs font-mono text-slate-300 bg-abyss-950 border border-white/10 rounded-xl p-3">
+          Clique para realizar um teste de Procurar Pistas com seus dados atuais de Mente, Percepção e Pesquisar.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // TABELAS E DADOS OFICIAIS DO SOULLESS RPG v4 (PDF COMPLETO)
+    // =========================================================================
+
+    const DICE_STEPS = [
+      { die: 4, label: 'd4', val: 0 },
+      { die: 6, label: 'd6', val: 1 },
+      { die: 8, label: 'd8', val: 2 },
+      { die: 10, label: 'd10', val: 3 },
+      { die: 12, label: 'd12', val: 4 },
+      { die: 20, label: 'd20', val: 5 }
+    ];
+
+    const TRAINING_RANKS = [
+      { rank: 0, label: 'Não treinado (d4)', die: 4, cost: 0 },
+      { rank: 1, label: 'Treinado (d6)', die: 6, cost: 1 },
+      { rank: 2, label: 'Especialista (d8)', die: 8, cost: 2 },
+      { rank: 3, label: 'Mestre (d10)', die: 10, cost: 3 },
+      { rank: 4, label: 'Grão Mestre (d12)', die: 12, cost: 4 }
+    ];
+
+    const XP_TABLE = {
+      1: 4, 2: 8, 3: 12, 4: 16, 5: 22, 6: 28, 7: 34, 8: 40, 9: 48, 10: 56,
+      11: 64, 12: 72, 13: 82, 14: 92, 15: 102, 16: 114, 17: 126, 18: 138, 19: 150, 20: 'MÁX'
+    };
+
+    const LEVEL_MILESTONES = {
+      1: 'Habilidade de Psique',
+      2: 'Especialização',
+      3: 'Habilidade Geral',
+      4: 'Aumento de Atributo (+2 passos)',
+      5: 'Novo Treinamento (+2 pts Perícia)',
+      6: 'Habilidade de Alma',
+      7: 'Especialização',
+      8: 'Habilidade Geral',
+      9: 'Aumento de Atributo (+2 passos)',
+      10: 'Técnica de Alma (3 hab.)',
+      11: 'Novo Treinamento (+2 pts Perícia)',
+      12: 'Especialização',
+      13: 'Habilidade Geral',
+      14: 'Aumento de Atributo (+2 passos)',
+      15: 'Novo Treinamento (+2 pts Perícia)',
+      16: 'Habilidade Geral',
+      17: 'Especialização',
+      18: 'Novo Treinamento (+2 pts Perícia)',
+      19: 'Aumento de Atributo (+2 passos)',
+      20: 'Encarnação Completa'
+    };
+
+    const PSYHCE_DATA = {
+      instintivo: {
+        name: 'Instintivo',
+        basePf: 20, basePd: 12, baseLl: 8,
+        abilityName: 'Impulso Inabalável',
+        desc: 'Se falhar em um teste, pode gastar 2 PD e 1 PF para refazer o teste.',
+        costPf: 1, costPd: 2
+      },
+      racional: {
+        name: 'Racional',
+        basePf: 8, basePd: 20, baseLl: 12,
+        abilityName: 'Análise Técnica',
+        desc: 'Pode gastar 1 ação e 2 PD para fazer um teste com um grau de treinamento a mais do que o atual.',
+        costPf: 0, costPd: 2
+      },
+      adaptavel: {
+        name: 'Adaptável',
+        basePf: 12, basePd: 12, baseLl: 16,
+        abilityName: 'Reação Rápida',
+        desc: 'No fim de cada rodada, pode gastar 3 PD para mudar a sua ação descrita anteriormente.',
+        costPf: 0, costPd: 3
+      }
+    };
+
+    const SKILLS_DATA = [
+      { id: 'tecnica_alma', name: 'Técnica de Alma', attr: 'Alma' },
+      { id: 'influencia', name: 'Influência', attr: 'Social' },
+      { id: 'furtividade', name: 'Furtividade', attr: 'Varia' },
+      { id: 'fisico', name: 'Físico', attr: 'Corpo' },
+      { id: 'vontade', name: 'Vontade', attr: 'Mente' },
+      { id: 'percepcao', name: 'Percepção', attr: 'Mente' },
+      { id: 'acrobacia', name: 'Acrobacia', attr: 'Corpo' },
+      { id: 'tecnologia', name: 'Tecnologia', attr: 'Mente' },
+      { id: 'profissao', name: 'Profissão', attr: 'Varia' },
+      { id: 'adestramento', name: 'Adestramento', attr: 'Social' },
+      { id: 'sobrevivencia', name: 'Sobrevivência', attr: 'Mente' },
+      { id: 'medicina', name: 'Medicina', attr: 'Mente' },
+      { id: 'luta', name: 'Luta', attr: 'Corpo' },
+      { id: 'pontaria', name: 'Pontaria', attr: 'Mente' },
+      { id: 'reflexos', name: 'Reflexos', attr: 'Corpo' },
+      { id: 'crime', name: 'Crime', attr: 'Mente' },
+      { id: 'conhecimentos', name: 'Conhecimentos Gerais', attr: 'Mente' },
+      { id: 'pesquisar', name: 'Pesquisar', attr: 'Mente' },
+      { id: 'intuicao', name: 'Intuição', attr: 'Social' }
+    ];
+
+    // Todas as 53 Especializações (pp. 8-26)
+    const SPECIALIZATIONS_DATA = [
+      { id: 'assassino', name: 'Assassino', skill: 'crime', skillLabel: 'Crime', ability: 'Sede Assassina', desc: 'Gasta 2 PF para deixar alvo sangrando com ataque. Mais vezes: +1d6 dano por vez.' },
+      { id: 'atirador', name: 'Atirador', skill: 'pontaria', skillLabel: 'Pontaria', ability: 'Estragar Velório', desc: 'Gasta 2 PD para tiro no rosto (+1d8 dano). Mais vezes: aumenta passo do dado adicional.' },
+      { id: 'artista', name: 'Artista', skill: 'profissao', skillLabel: 'Profissão', ability: 'Eu Peguei a Referência', desc: '1x/cena, gasta 2 PD para passar em qualquer teste de cultura artística.' },
+      { id: 'academico', name: 'Acadêmico', skill: 'conhecimentos', skillLabel: 'Conhecimentos Gerais', ability: 'Na Verdade...', desc: 'Gasta 2 PD para rolar +1 dado em Influência ou Conhecimentos Gerais. Mais vezes: +1 dado.' },
+      { id: 'amnesico', name: 'Amnésico', skill: null, skillLabel: '1 à escolha', ability: 'Neuroplasta', desc: '1x/cena, gasta 2 PD para receber +1d8 em qualquer teste. Mais vezes: aumenta passo do dado.' },
+      { id: 'bibliomaniaco', name: 'Bibliomaníaco', skill: 'conhecimentos', skillLabel: 'Conhecimentos Gerais', ability: 'Conhecimento Literário', desc: 'Gasta 2 PD para rolar uma perícia usando o atributo Mente.' },
+      { id: 'bruxo', name: 'Bruxo', skill: 'tecnica_alma', skillLabel: 'Técnica de Alma', ability: 'Alma Aprimorada', desc: 'Inicia com 1 Habilidade de Alma. Mais vezes: recebe +1 Habilidade de Alma adicional.' },
+      { id: 'bandido', name: 'Bandido', skill: 'crime', skillLabel: 'Crime', ability: 'Ladrãozinho', desc: 'Gasta 2 PD para somar +1d8 em testes de Crime. Mais vezes: aumenta passo do dado.' },
+      { id: 'bestial', name: 'Bestial', skill: 'fisico', skillLabel: 'Físico', ability: 'Ataque Brutal', desc: 'Gasta 2 PF para somar +1d6 em perícias de Corpo até o fim da cena. Mais vezes: aumenta passo.' },
+      { id: 'biologo', name: 'Biólogo', skill: 'profissao', skillLabel: 'Profissão', ability: 'Animal Aliado', desc: 'Inicia com 1 animal de ND 1. Mais vezes: ganha animal de ND igual ao seu nível atual.' },
+      { id: 'carrasco', name: 'Carrasco', skill: 'influencia', skillLabel: 'Influência', ability: 'Ponto Fraco', desc: 'Gasta 2 PD para somar Mente em ataque físico. Mais vezes: +1d4 de dano por vez.' },
+      { id: 'crente', name: 'Crente', skill: 'vontade', skillLabel: 'Vontade', ability: 'Reza Sincera', desc: 'Gasta 2 PD para rolar +1d8 em qualquer teste (exceto ataques). Mais vezes: aumenta passo.' },
+      { id: 'cultista', name: 'Cultista', skill: 'vontade', skillLabel: 'Vontade', ability: 'Contatar Entidade', desc: 'Gasta 2 PD para +1d8 no teste ou dano de ataque. Mais vezes: +1 dado ao bônus.' },
+      { id: 'cacador', name: 'Caçador', skill: 'percepcao', skillLabel: 'Percepção', ability: 'Instinto Predatório', desc: 'Gasta 2 PD para Vantagem para notar um alvo. Mais vezes: reduz DT em 3 por vez.' },
+      { id: 'centrado', name: 'Centrado', skill: 'percepcao', skillLabel: 'Percepção', ability: 'Adaptação', desc: 'Gasta 2 PD para refazer um teste falho. Mais vezes: +1 ao valor do teste por vez.' },
+      { id: 'desgarrado', name: 'Desgarrado', skill: 'sobrevivencia', skillLabel: 'Sobrevivência', ability: 'Calejado', desc: 'Recebe +1 PF por nível (acumulativo a cada novo nível). Mais vezes: +1 PF/nível adicional.' },
+      { id: 'destruidor', name: 'Destruidor', skill: 'luta', skillLabel: 'Luta', ability: 'Golpe Destruidor', desc: 'Gasta 2 PF para somar Social ao dano de todos os ataques. Mais vezes: +1 dado por vez.' },
+      { id: 'determinado', name: 'Determinado', skill: 'vontade', skillLabel: 'Vontade', ability: 'Vontade Inabalável', desc: 'Gasta 2 PD para reduzir dano de PD pela metade (exceto gasto). Mais vezes: -3 dano restante.' },
+      { id: 'diligente', name: 'Diligente', skill: 'profissao', skillLabel: 'Profissão', ability: 'Habilidoso', desc: 'Gasta 2 PD para testar perícia como Treinado. Mais vezes: aumenta grau em +1.' },
+      { id: 'deidade', name: 'Deidade', skill: 'influencia', skillLabel: 'Influência', ability: 'Iluminado', desc: 'Gasta 2 PD para +1d8 em Influência. Mais vezes: +1 dado ao teste por vez.' },
+      { id: 'executivo', name: 'Executivo', skill: 'profissao', skillLabel: 'Profissão', ability: 'Contrato Rápido', desc: 'Gasta 2 PD para +1d8 em negociação. Mais vezes: aumenta passo do dado em 1.' },
+      { id: 'encarnado', name: 'Encarnado', skill: 'tecnica_alma', skillLabel: 'Técnica de Alma', ability: 'Especialista de Técnica', desc: 'Recebe +1 PD por nível (acumulativo a cada novo nível). Mais vezes: +1 PD/nível adicional.' },
+      { id: 'exilado', name: 'Exilado', skill: 'percepcao', skillLabel: 'Percepção', ability: 'Antes Só', desc: 'Gasta 2 PD para +1 em todos os testes por aliado fora de visão. Mais vezes: +1 por vez.' },
+      { id: 'espadachim', name: 'Espadachim', skill: 'luta', skillLabel: 'Luta', ability: 'Corte Aéreo', desc: 'Gasta 2 PF para estender alcance armado em +1 passo. Mais vezes: +1 dado de dano.' },
+      { id: 'filantropo', name: 'Filantropo', skill: 'profissao', skillLabel: 'Profissão', ability: 'Magnata', desc: 'No início de cada sessão escolhe 1 item para receber (com aval do mestre).' },
+      { id: 'fragmentado', name: 'Fragmentado', skill: 'vontade', skillLabel: 'Vontade', ability: 'Somos Um', desc: 'Gasta 2 PD para usar perícias de um aliado para fazer testes.' },
+      { id: 'famoso', name: 'Famoso', skill: 'influencia', skillLabel: 'Influência', ability: 'Carteirada', desc: 'Gasta 2 PD para +1d8 em testes do atributo Social usando sua fama.' },
+      { id: 'ginasta', name: 'Ginasta', skill: 'acrobacia', skillLabel: 'Acrobacia', ability: 'Ação Acrobática', desc: 'Gasta 2 PF para ação adicional livre exclusiva para Reflexos.' },
+      { id: 'gatuno', name: 'Gatuno', skill: 'furtividade', skillLabel: 'Furtividade', ability: 'Desaparecer do Nada', desc: 'Gasta 2 PD para +1d8 em Furtividade. Mais vezes: entra em furtividade no meio da cena.' },
+      { id: 'golpista', name: 'Golpista', skill: 'crime', skillLabel: 'Crime', ability: 'Malandro', desc: 'Gasta 2 PD para +1d8 em Intuição, Influência ou Furtividade para crimes. Mais vezes: aumenta passo.' },
+      { id: 'guerreiro', name: 'Guerreiro', skill: 'luta', skillLabel: 'Luta', ability: 'Bater Primeiro', desc: 'Gasta 2 PF para atacar sem gastar ação. Mais vezes: +2 de dano nos ataques por vez.' },
+      { id: 'guardiao', name: 'Guardião', skill: 'fisico', skillLabel: 'Físico', ability: 'Duro de Matar', desc: 'Gasta 2 PD para agir mesmo Caído. Mais vezes: +2 de resistência a dano por vez.' },
+      { id: 'infiltrador', name: 'Infiltrador', skill: 'furtividade', skillLabel: 'Furtividade', ability: 'Ataque Furtivo', desc: 'Gasta 2 PD para +1d8 de dano contra alvos desprevenidos. Mais vezes: +1 dado.' },
+      { id: 'investigador', name: 'Investigador', skill: 'pesquisar', skillLabel: 'Pesquisar', ability: 'Procurar Pistas', desc: 'Gasta 2 PD para +1 ação de investigação ou +1d8 em Pesquisar. Mais vezes: aumenta passo.' },
+      { id: 'insano', name: 'Insano', skill: 'vontade', skillLabel: 'Vontade', ability: 'Resistente à Loucura', desc: 'Recebe +1 Limite de Loucura por nível (acumulativo a cada novo nível). Mais vezes: +1 LL/nível.' },
+      { id: 'inventor', name: 'Inventor', skill: 'tecnologia', skillLabel: 'Tecnologia', ability: 'Inventário Otimizado', desc: 'Soma Mente ao limite de inventário. Mais vezes: reduz peso de um item em 1.' },
+      { id: 'isolado', name: 'Isolado', skill: 'percepcao', skillLabel: 'Percepção', ability: 'Presença Nula', desc: 'Gasta 2 PD para ocultar-se da percepção em alcance médio, deixando alvos Vulneráveis a você.' },
+      { id: 'imparavel', name: 'Imparável', skill: 'vontade', skillLabel: 'Vontade', ability: 'Berserker', desc: 'Gasta 2 PF para +1d10 de dano adicional por 1 rodada. Mais vezes: aumenta passo do dado.' },
+      { id: 'jornalista', name: 'Jornalista', skill: 'influencia', skillLabel: 'Influência', ability: 'Reportar', desc: 'Gasta 2 PD para espalhar informação entre aliados sem conversa direta.' },
+      { id: 'militar', name: 'Militar', skill: 'fisico', skillLabel: 'Físico', ability: 'Combate Militar', desc: 'Gasta 2 PF para +1d8 em Luta. Mais vezes: aumenta passo do dado por vez.' },
+      { id: 'medico', name: 'Médico', skill: 'medicina', skillLabel: 'Medicina', ability: 'Primeiros Socorros', desc: 'Gasta 2 PD para tirar aliado de Morrendo com 1 PF. Mais vezes: +3 PF recuperados.' },
+      { id: 'navegador', name: 'Navegador', skill: 'percepcao', skillLabel: 'Percepção', ability: 'Conhecimento Geográfico', desc: 'Gasta 2 PD para descobrir localização exata ou melhor caminho.' },
+      { id: 'objetivo', name: 'Objetivo', skill: 'percepcao', skillLabel: 'Percepção', ability: 'Ação Lógica', desc: 'Gasta 2 PD para descobrir vulnerabilidade do adversário e atacar com Vantagem.' },
+      { id: 'opressor', name: 'Opressor', skill: 'luta', skillLabel: 'Luta', ability: 'Oprimir', desc: 'Gasta 2 PD para impor Desvantagem em um teste de um inimigo.' },
+      { id: 'professor', name: 'Professor', skill: 'influencia', skillLabel: 'Influência', ability: 'Ensinar', desc: 'Gasta 2 PD para +1d8 no teste de um aliado em perícia que você seja treinado. Mais vezes: +1 passo.' },
+      { id: 'psicologo', name: 'Psicólogo', skill: 'influencia', skillLabel: 'Influência', ability: 'Análise Mental', desc: 'Gasta 2 PD para +2 em testes de Mente e Social contra o alvo. Mais vezes: +3 ao bônus.' },
+      { id: 'robusto', name: 'Robusto', skill: 'fisico', skillLabel: 'Físico', ability: 'Corpo Fechado', desc: 'Recebe +1 Ponto de Morte adicional. Mais vezes: +1 Ponto de Morte por vez.' },
+      { id: 'responsavel', name: 'Responsável', skill: 'influencia', skillLabel: 'Influência', ability: 'Passar Confiança', desc: 'Gasta 2 PD para aliado recuperar 1d4+Social PD ou PF. Mais vezes: aumenta passo.' },
+      { id: 'soberano', name: 'Soberano', skill: 'vontade', skillLabel: 'Vontade', ability: 'Figura de Poder', desc: 'Gasta 2 PD para +1 dado em testes de Influência. Mais vezes: +1 dado por vez.' },
+      { id: 'treinador', name: 'Treinador', skill: 'vontade', skillLabel: 'Vontade', ability: 'Incentivar', desc: 'Gasta 2 PD para conceder +1d8 a um aliado que seguir sua instrução. Mais vezes: +1 passo.' },
+      { id: 'tenente', name: 'Tenente', skill: 'conhecimentos', skillLabel: 'Conhecimentos Gerais', ability: 'Bom Aliado', desc: 'Gasta 2 PD para conceder Vantagem a um aliado em um teste.' },
+      { id: 'teorico', name: 'Teórico', skill: 'conhecimentos', skillLabel: 'Conhecimentos Gerais', ability: 'Eu Já Sabia', desc: 'Recebe 5 de resistência mental contra danos de criaturas. Mais vezes: +2 resistência.' },
+      { id: 'vingador', name: 'Vingador', skill: 'luta', skillLabel: 'Luta', ability: 'Olho por Olho', desc: 'Gasta 2 PF para +1 dado de dano contra inimigo que te atacou no combate.' }
+    ];
+
+    // Habilidades Gerais (pp. 30-33)
+    const GENERAL_ABILITIES_DATA = [
+      { id: 'dupla_empunhadura', name: 'Dupla Empunhadura', desc: 'Usa armas com as duas mãos sem desvantagem.' },
+      { id: 'aparencia_inofensiva', name: 'Aparência Inofensiva', desc: '+1d6 em Influência para negociar/enganar seres que nunca prejudicou.' },
+      { id: 'porte_atletico', name: 'Porte Atlético', desc: '+1d6 em testes de Físico e Reflexos.' },
+      { id: 'resistencia_interna', name: 'Resistência Interna', desc: 'Retira 1d6 do dano de ferimento permanente (2x: retira 2d8 e anula sangramento).' },
+      { id: 'coordenacao_otimizada', name: 'Coordenação Otimizada', desc: 'Soma seu atributo Mente em seu Deslocamento (calculado automaticamente).' },
+      { id: 'recuperacao_acelerada', name: 'Recuperação Acelerada', desc: 'Dobra o valor recuperado ao fazer um Descanso Curto.' },
+      { id: 'vontade_inquebravel', name: 'Vontade Inquebrável', desc: '+1d6 em testes de Vontade (2x: +1d10).' },
+      { id: 'melhorar_armamento', name: 'Melhorar Armamento', desc: 'Aumenta multiplicador de crítico em 1 ou passo de dano de uma arma (pega várias vezes).' },
+      { id: 'vaso_ruim', name: 'Vaso Ruim', desc: '1x/sessão, ao cair a 0 PF, recupera automaticamente PF = valor de Corpo.' },
+      { id: 'mente_sa', name: 'Mente Sã', desc: '1x/sessão, ao zerar PD (exceto por habilidade), recupera PD = valor de Mente.' },
+      { id: 'poder_acumulado', name: 'Poder Acumulado', desc: '1x/cena, ao usar uma habilidade, soma valor de Alma ao teste.' },
+      { id: 'imune_loucura', name: 'Imune a Loucura', desc: 'Adiciona seu Nível ao seu Limite de Loucura (calculado automaticamente).' },
+      { id: 'resiliencia_irracional', name: 'Resiliência Irracional', desc: 'Ao zerar PD, anula condições ativas ou ganha +20 PF temporários na cena.' },
+      { id: 'artista_marcial', name: 'Artista Marcial', desc: '+1d6 em testes de Luta (2x: substitui por +1d10).' },
+      { id: 'conhecimento_anatomico', name: 'Conhecimento Anatômico', desc: 'Adiciona seu atributo Mente ao dano de seus ataques.' },
+      { id: 'aparencia_horripilante', name: 'Aparência Horripilante', desc: '+1d6 para intimidar (2x: inimigos testam Vontade DT Corpo+2 ou perdem Alma PD e +2 Loucura).' },
+      { id: 'combate_defensivo', name: 'Combate Defensivo', desc: '+1 na Defesa Física em combate (2x: +1 + valor de Corpo na Defesa).' },
+      { id: 'contra_ataque', name: 'Contra-Ataque', desc: 'Ao passar em Reflexos, gasta 1 PD para atacar como ação livre (2x: sem custo de PD).' },
+      { id: 'sono_leve', name: 'Sono Leve', desc: 'Mesmo dormindo, não fica sob a condição Desprevenido.' },
+      { id: 'mao_pesada', name: 'Mão Pesada', desc: 'Em ataques físicos usa a RA para dano (2x: usa ambos os dados mantidos no corpo a corpo).' },
+      { id: 'mao_leve', name: 'Mão Leve', desc: '+1d6 em testes de Crime.' },
+      { id: 'alvo_em_mente', name: 'Alvo em Mente', desc: 'No início do combate escolhe 1 Alvo e soma +2 em todos os testes e ataques contra ele.' },
+      { id: 'imperceptivel', name: 'Imperceptível', desc: '+1d6 em testes de Furtividade.' },
+      { id: 'conhecimento_alma', name: 'Conhecimento de Alma', desc: 'Aprende uma Habilidade de Alma.' },
+      { id: 'saber_avancado', name: 'Saber Avançado', desc: '1x/sessão, recebe +1d6 em um teste de perícia na qual não seja treinado.' },
+      { id: 'agir_sob_pressao', name: 'Agir Sob Pressão', desc: 'Pode fazer uma Ação Complexa sem preparação prévia.' },
+      { id: 'sexto_sentido', name: 'Sexto Sentido', desc: '+1d6 para perceber perigos fora de visão (2x: imune a Desprevenido).' },
+      { id: 'resistencia_especifica', name: 'Resistência Específica', desc: 'Recebe 3 de resistência a dano de um tipo à sua escolha.' },
+      { id: 'estudo_geral', name: 'Estudo Geral', desc: 'Recebe 2 + valor de Mente em pontos de Perícia para gastar livremente (pode pegar várias vezes).' },
+      { id: 'atacar_para_matar', name: 'Atacar para Matar', desc: 'Gasta 2 ações para +1d6 de dano e deixa alvo Sangrando (2x: +1d10 de dano).' },
+      { id: 'adaptavel_hab', name: 'Adaptável', desc: '1x/cena, pode mudar sua ação no meio da rodada.' },
+      { id: 'salva_guarda', name: 'Salva Guarda', desc: 'Gasta 1 ação se defendendo, retirando o maior dado do ataque sofrido.' },
+      { id: 'tratamento_medico', name: 'Tratamento Médico', desc: 'Gasta 2 ações curando a si ou aliado em Mente + 1d8 PF.' },
+      { id: 'potencia_irrefreavel', name: 'Potência Irrefreável', desc: '1x/sessão, ignora a rolagem de um teste e considera sucesso automático.' },
+      { id: 'iniciativa_aprimorada', name: 'Iniciativa Aprimorada', desc: 'No início da rodada, você escolhe primeiro o que vai fazer.' }
+    ];
+
+    // Habilidades de Alma (pp. 33-34)
+    const SOUL_ABILITIES_DATA = [
+      { id: 'barreira', name: 'Barreira', cost: 5, desc: 'Invoca barreira de vidro fumê (indestrutível por dentro, frágil por fora). Alcance: (Nível + Alma) × 10m. Gasta 5 PD.' },
+      { id: 'reforco_fisico', name: 'Reforço Físico', cost: 2, desc: 'Gasta 2 PD para adicionar seu dado de Alma a um teste de Corpo.' },
+      { id: 'comunicacao_espiritual', name: 'Comunicação Espiritual', cost: 2, desc: 'Gasta 2 PD para se comunicar telepaticamente em alcance médio (metros).' },
+      { id: 'supressao_espiritual', name: 'Supressão Espiritual', cost: 2, desc: 'Gasta 2 PD para misturar sua energia espiritual ao ambiente, recebendo +1d10 em Furtividade.' },
+      { id: 'pressao_espiritual', name: 'Pressão Espiritual', cost: 2, desc: 'Gasta 2 PD: alvo testa Físico e Vontade (DT 3 + Alma) ou perde 1 ação e metade do deslocamento na cena.' },
+      { id: 'percepcao_espiritual', name: 'Percepção Espiritual', cost: 2, desc: 'Gasta 2 PD para enxergar ondas espirituais através de paredes até 30m (2x: torna-se passiva).' },
+      { id: 'explosao_espiritual', name: 'Explosão Espiritual', cost: 2, desc: 'Gasta 2 PD para disparar energia espiritual causando Alma + 2d8 de dano.' },
+      { id: 'manipulacao_espiritual', name: 'Manipulação Espiritual', cost: 2, desc: 'Gasta 2 PD para atrapalhar habilidade de um alvo, removendo 1d10 do resultado dele.' }
+    ];
+
+    // 17 Armas Oficiais (p. 39 - incluindo Soco Inglês)
+    const WEAPONS_DATA = [
+      { id: 'faca', name: 'Faca', dice: '1d4', type: 'Corte', range: 'Curto', weight: 1 },
+      { id: 'espada', name: 'Espada', dice: '1d6', type: 'Corte', range: 'Curto', weight: 2 },
+      { id: 'pistola', name: 'Pistola', dice: '1d8', type: 'Perfurante', range: 'Médio', weight: 1 },
+      { id: 'katana', name: 'Katana', dice: '1d8', type: 'Corte', range: 'Curto', weight: 1 },
+      { id: 'espingarda', name: 'Espingarda', dice: '1d12', type: 'Perfurante', range: 'Curto', weight: 2 },
+      { id: 'martelo', name: 'Martelo', dice: '1d4', type: 'Impacto', range: 'Curto', weight: 1 },
+      { id: 'marreta', name: 'Marreta', dice: '1d6', type: 'Impacto', range: 'Curto', weight: 2 },
+      { id: 'revolver', name: 'Revólver', dice: '1d10', type: 'Perfurante', range: 'Médio', weight: 1 },
+      { id: 'machado', name: 'Machado', dice: '1d8', type: 'Corte', range: 'Curto', weight: 2 },
+      { id: 'machadinha', name: 'Machadinha', dice: '1d6', type: 'Corte', range: 'Curto', weight: 1 },
+      { id: 'foice', name: 'Foice', dice: '1d10', type: 'Corte', range: 'Curto', weight: 2 },
+      { id: 'rifle', name: 'Rifle', dice: '2d8', type: 'Perfurante', range: 'Distante', weight: 3 },
+      { id: 'fuzil', name: 'Fuzil', dice: '2d12', type: 'Perfurante', range: 'Distante', weight: 2 },
+      { id: 'tridente', name: 'Tridente', dice: '1d10', type: 'Perfurante', range: 'Médio', weight: 2 },
+      { id: 'lanca', name: 'Lança', dice: '2d6', type: 'Perfurante', range: 'Médio', weight: 3 },
+      { id: 'granada', name: 'Granada', dice: '5d4', type: 'Fogo', range: 'Médio', weight: 1 },
+      { id: 'soco_ingles', name: 'Soco Inglês', dice: '2d4', type: 'Impacto', range: 'Curto', weight: 1 }
+    ];
+
+    // 4 Proteções (p. 39)
+    const ARMORS_DATA = [
+      { id: 'escudo', name: 'Escudo', def: 1, weight: 1, note: '+1 Defesa se gastar ação' },
+      { id: 'armadura_leve', name: 'Armadura Leve', def: 1, weight: 2, note: '+1 Defesa Física' },
+      { id: 'armadura_completa', name: 'Armadura Completa', def: 2, weight: 3, note: '+2 Defesa Física' },
+      { id: 'armadura_pesada', name: 'Armadura Pesada', def: 3, weight: 5, note: '+3 Defesa Física' }
+    ];
+
+    // 16 Itens Gerais (p. 40)
+    const ITEMS_DATA = [
+      { id: 'celular', name: 'Celular', weight: 1, desc: 'Comunicação à distância sem limite de local.' },
+      { id: 'algema', name: 'Algema', weight: 1, desc: 'Prende alvo desprevenido, deixando-o Vulnerável.' },
+      { id: 'kit_medico', name: 'Kit Médico', weight: 1, desc: 'Remove uma condição ou cura 2d6 PF de um aliado.' },
+      { id: 'agua', name: 'Água (1L)', weight: 2, desc: 'Evita ficar Desidratado (Peso 2 por litro).' },
+      { id: 'calmante', name: 'Calmante', weight: 1, desc: 'Recupera 2d4 PD, mas reduz 1 PF.' },
+      { id: 'amuleto', name: 'Amuleto', weight: 1, desc: 'Concede 1 de resistência a dano mental.' },
+      { id: 'comida', name: 'Comida (1kg)', weight: 1, desc: 'Evita ficar Faminto (Peso 1 por quilo).' },
+      { id: 'camuflagem', name: 'Camuflagem', weight: 1, desc: 'Aumenta um passo de Furtividade.' },
+      { id: 'lanterna', name: 'Lanterna', weight: 1, desc: 'Ilumina cone de até 20 metros.' },
+      { id: 'utensilio', name: 'Utensílio', weight: 2, desc: '+1 dado para 1 perícia à escolha (máx. 3 no inventário).' },
+      { id: 'tenda', name: 'Tenda', weight: 4, desc: 'Gasta 1h para tornar um descanso curto em descanso longo.' },
+      { id: 'mochila', name: 'Mochila', weight: 0, desc: 'Concede +2 espaços no inventário.' },
+      { id: 'cajado', name: 'Cajado', weight: 2, desc: 'Gasta 1 ação para aumentar 1 passo de Alma até o fim da rodada.' },
+      { id: 'detector_loucura', name: 'Detector de Loucura', weight: 1, desc: 'Avisa a presença de Loucura e criaturas ao redor.' },
+      { id: 'taser', name: 'Taser', weight: 1, desc: 'Pontaria vs Vontade do alvo; se falhar, fica Indefeso.' },
+      { id: 'mira', name: 'Mira', weight: 1, desc: 'Aumenta um passo de Pontaria.' }
+    ];
+
+    // Condições (pp. 37-38)
+    const CONDITIONS_DATA = [
+      { id: 'morrendo', name: 'Morrendo', desc: 'Ao cair a 0 PF: testa Físico (DT 5 + 2/vez na sessão) ou perde 1 PM.' },
+      { id: 'sangrando', name: 'Sangrando', desc: 'Sofre 2d4 (média 5) dano/rodada; Físico DT 8 para estancar.' },
+      { id: 'queimando', name: 'Queimando', desc: 'Sofre 1d10 (média 5) dano/rodada; Físico DT 10 para apagar.' },
+      { id: 'devastado', name: 'Devastado', desc: 'Ao zerar PD: testa Vontade (DT 2/vez) para recuperar 2 + Mente PD.' },
+      { id: 'desprevenido', name: 'Desprevenido', desc: 'Inimigos recebem +1 passo nos dados contra você.' },
+      { id: 'vulneravel', name: 'Vulnerável', desc: 'Não pode se defender ativamente; inimigos atacam com Vantagem.' },
+      { id: 'indefeso', name: 'Indefeso', desc: 'Inimigos atacam com Vantagem e +1 passo em todos os dados.' },
+      { id: 'paralisado', name: 'Paralisado', desc: 'Subtrai 3 do resultado total de testes físicos.' },
+      { id: 'caido', name: 'Caído', desc: 'Metade do deslocamento por 1d4 rodadas.' },
+      { id: 'desidratado', name: 'Desidratado', desc: '3+ dias sem água: sofre 2d6+2 (média 9) em PF e PD por dia.' },
+      { id: 'faminto', name: 'Faminto', desc: 'Sem comer: sofre 2d4 (média 5) em PF e PD por dia.' },
+      { id: 'cego', name: 'Cego', desc: 'Recebe -2 em todos os testes.' },
+      { id: 'consumido', name: 'Consumido', desc: 'Atingiu LL: 3 rodadas para passar em Vontade ou vira entidade do mestre.' },
+      { id: 'surdo', name: 'Surdo', desc: '-1d8 em testes que envolvam entender algo.' },
+      { id: 'mudo', name: 'Mudo', desc: '-1d8 em testes que envolvam se comunicar.' }
+    ];
+
+    // =========================================================================
+    // ESTADO DO PERSONAGEM & ACÚMULO PROGRESSIVO POR NÍVEL
+    // =========================================================================
+    function createDefaultCharacter() {
+      const skills = {};
+      SKILLS_DATA.forEach(s => { skills[s.id] = 0; });
+      return {
+        name: '',
+        psyche: 'instintivo',
+        level: 1,
+        xp: 0,
+        attrs: { corpo: 6, mente: 6, social: 6, alma: 6 },
+        skills,
+        // Histórico de evolução por nível: índice 0 = Nível 1 (base da psique), índices 1..N-1 = ganhos por nível
+        levelHistory: [
+          { level: 1, pfGain: 21, pdGain: 13, llGain: 9, note: 'Nível 1 (Base Instintivo + Corpo/Mente/Alma)' }
+        ],
+        currPf: 21,
+        currPd: 13,
+        currMadness: 0,
+        currPm: 1,
+        roundSpent: 0,
+        insaneUses: 0,
+        lastRA: 0,
+        specs: {}, // { [id]: count }
+        generalAbilities: {}, // { [id]: count }
+        soulAbilities: {}, // { [id]: count }
+        incarnationType: 'transformacao',
+        soulTechniques: [
+          { name: '', cost: 2, desc: '' },
+          { name: '', cost: 4, desc: '' },
+          { name: '', cost: 6, desc: '' }
+        ],
+        inventory: [], // [{ uid, kind: 'weapon'|'armor'|'item', id, equipped }]
+        permanentWounds: [],
+        conditions: {},
+        relations: [] // [{ id, name, type: 'positive'|'negative', points }]
+      };
+    }
+
+    let pc = createDefaultCharacter();
+
+    function getAttrVal(key) {
+      const die = Number(pc.attrs[key]) || 6;
+      const step = DICE_STEPS.find(d => d.die === die);
+      return step ? step.val : 1;
+    }
+
+    function initApp() {
+      loadSheet();
+      ensureLevelHistoryIntegrity();
+      populateRollSelects();
+      syncTopInputs();
+      renderAttributes();
+      renderSkills();
+      renderSpecsCatalog();
+      renderGeneralCatalog();
+      renderSoulSection();
+      renderArsenalSection();
+      renderWoundsAndConditions();
+      renderRelations();
+      recalculateAll();
+    }
+
+    // =========================================================================
+    // MOTOR DE ACÚMULO PROGRESSIVO POR NÍVEL (PF, PD, LL)
+    // =========================================================================
+    function computeLevel1Snapshot() {
+      const psy = PSYHCE_DATA[pc.psyche] || PSYHCE_DATA.instintivo;
+      const corpo = getAttrVal('corpo');
+      const mente = getAttrVal('mente');
+      const alma = getAttrVal('alma');
+      const desgarrado = pc.specs['desgarrado'] || 0;
+      const encarnado = pc.specs['encarnado'] || 0;
+      const insano = pc.specs['insano'] || 0;
+
+      return {
+        level: 1,
+        pfGain: psy.basePf + corpo + desgarrado,
+        pdGain: psy.basePd + mente + encarnado,
+        llGain: psy.baseLl + alma + insano,
+        note: `Nível 1 (Base ${psy.name})`
+      };
+    }
+
+    function computeCurrentLevelUpIncrement() {
+      const corpo = getAttrVal('corpo');
+      const mente = getAttrVal('mente');
+      const social = getAttrVal('social');
+      const alma = getAttrVal('alma');
+      const fisico = pc.skills['fisico'] || 0;
+      const vontade = pc.skills['vontade'] || 0;
+      const desgarrado = pc.specs['desgarrado'] || 0;
+      const encarnado = pc.specs['encarnado'] || 0;
+      const insano = pc.specs['insano'] || 0;
+
+      return {
+        pfGain: 1 + corpo + fisico + desgarrado,
+        pdGain: alma + mente + encarnado,
+        llGain: social + vontade + insano
+      };
+    }
+
+    function ensureLevelHistoryIntegrity() {
+      if (!Array.isArray(pc.levelHistory) || pc.levelHistory.length === 0) {
+        pc.levelHistory = [computeLevel1Snapshot()];
+      } else {
+        // Sempre mantém o Nível 1 sincronizado com a Psique e Atributos iniciais
+        pc.levelHistory[0] = computeLevel1Snapshot();
+      }
+
+      // Ajusta comprimento caso o nível tenha sido alterado
+      while (pc.levelHistory.length < pc.level) {
+        const nextLvl = pc.levelHistory.length + 1;
+        const inc = computeCurrentLevelUpIncrement();
+        pc.levelHistory.push({
+          level: nextLvl,
+          pfGain: inc.pfGain,
+          pdGain: inc.pdGain,
+          llGain: inc.llGain,
+          note: `Nível ${nextLvl}: ${LEVEL_MILESTONES[nextLvl] || ''}`
+        });
+      }
+      if (pc.levelHistory.length > pc.level) {
+        pc.levelHistory = pc.levelHistory.slice(0, pc.level);
+      }
+    }
+
+    function levelUpCharacter() {
+      if (pc.level >= 20) {
+        showToast('Personagem já está no Nível Máximo (20)!', '👑');
+        return;
+      }
+      const nextLvl = pc.level + 1;
+      const inc = computeCurrentLevelUpIncrement();
+      pc.level = nextLvl;
+      pc.xp = 0;
+      pc.levelHistory.push({
+        level: nextLvl,
+        pfGain: inc.pfGain,
+        pdGain: inc.pdGain,
+        llGain: inc.llGain,
+        note: `Nível ${nextLvl}: ${LEVEL_MILESTONES[nextLvl] || ''}`
+      });
+
+      // Soma os ganhos do novo degrau aos pontos atuais também
+      pc.currPf += inc.pfGain;
+      pc.currPd += inc.pdGain;
+
+      document.getElementById('pc-level').value = pc.level;
+      document.getElementById('pc-xp').value = 0;
+      recalculateAll();
+      renderHistoryTable();
+      showToast(`Subiu para o Nível ${nextLvl}! (+${inc.pfGain} PF, +${inc.pdGain} PD, +${inc.llGain} LL) • Marco: ${LEVEL_MILESTONES[nextLvl]}`, '⬆️');
+    }
+
+    function onManualLevelChange() {
+      pc.level = Math.max(1, Math.min(20, Number(document.getElementById('pc-level').value) || 1));
+      document.getElementById('pc-level').value = pc.level;
+      ensureLevelHistoryIntegrity();
+      recalculateAll();
+    }
+
+    function onPsycheChange() {
+      pc.psyche = document.getElementById('pc-psyche').value;
+      pc.levelHistory[0] = computeLevel1Snapshot();
+      recalculateAll();
+      maximizePool('pf');
+      maximizePool('pd');
+    }
+
+    function openHistoryModal() {
+      renderHistoryTable();
+      document.getElementById('history-modal').classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('history-modal').classList.add('hidden');
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('history-table-body');
+      let accPf = 0, accPd = 0, accLl = 0;
+
+      tbody.innerHTML = pc.levelHistory.map((row, idx) => {
+        accPf += Number(row.pfGain) || 0;
+        accPd += Number(row.pdGain) || 0;
+        accLl += Number(row.llGain) || 0;
+        const isLvl1 = idx === 0;
+
+        return `
+          <tr class="hover:bg-white/5">
+            <td class="p-2.5 font-bold text-white">Nível ${row.level}</td>
+            <td class="p-2.5 text-[11px] text-slate-400 font-sans">${LEVEL_MILESTONES[row.level] || ''}</td>
+            <td class="p-2.5">
+              ${isLvl1
+                ? `<span class="text-crimson-300 font-bold">${row.pfGain} (Base)</span>`
+                : `<input type="number" value="${row.pfGain}" onchange="editHistoryStep(${idx}, 'pfGain', this.value)" class="w-16 bg-abyss-950 border border-white/15 rounded px-2 py-1 text-crimson-300 font-bold" />`
+              }
+            </td>
+            <td class="p-2.5">
+              ${isLvl1
+                ? `<span class="text-sky-300 font-bold">${row.pdGain} (Base)</span>`
+                : `<input type="number" value="${row.pdGain}" onchange="editHistoryStep(${idx}, 'pdGain', this.value)" class="w-16 bg-abyss-950 border border-white/15 rounded px-2 py-1 text-sky-300 font-bold" />`
+              }
+            </td>
+            <td class="p-2.5">
+              ${isLvl1
+                ? `<span class="text-soul-300 font-bold">${row.llGain} (Base)</span>`
+                : `<input type="number" value="${row.llGain}" onchange="editHistoryStep(${idx}, 'llGain', this.value)" class="w-16 bg-abyss-950 border border-white/15 rounded px-2 py-1 text-soul-300 font-bold" />`
+              }
+            </td>
+            <td class="p-2.5 text-right font-bold text-white">
+              <span class="text-crimson-400">${accPf} PF</span> /
+              <span class="text-sky-400">${accPd} PD</span> /
+              <span class="text-soul-300">${accLl} LL</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function editHistoryStep(idx, field, valStr) {
+      if (!pc.levelHistory[idx]) return;
+      pc.levelHistory[idx][field] = Math.max(0, Number(valStr) || 0);
+      recalculateAll();
+      renderHistoryTable();
+    }
+
+    function recalculateAllHistoryFromCurrent() {
+      pc.levelHistory[0] = computeLevel1Snapshot();
+      const inc = computeCurrentLevelUpIncrement();
+      for (let i = 1; i < pc.levelHistory.length; i++) {
+        pc.levelHistory[i].pfGain = inc.pfGain;
+        pc.levelHistory[i].pdGain = inc.pdGain;
+        pc.levelHistory[i].llGain = inc.llGain;
+      }
+      recalculateAll();
+      renderHistoryTable();
+      showToast('Todos os degraus foram recalculados com os atributos/perícias atuais.', '🔄');
+    }
+
+    // =========================================================================
+    // CÁLCULO CENTRAL DE ESTATÍSTICAS v4
+    // =========================================================================
+    function recalculateAll() {
+      ensureLevelHistoryIntegrity();
+      const corpo = getAttrVal('corpo');
+      const mente = getAttrVal('mente');
+      const social = getAttrVal('social');
+      const alma = getAttrVal('alma');
+      const fisico = pc.skills['fisico'] || 0;
+      const reflexos = pc.skills['reflexos'] || 0;
+
+      // Psique UI
+      const psy = PSYHCE_DATA[pc.psyche] || PSYHCE_DATA.instintivo;
+      document.getElementById('psyche-ability-title').textContent = `${psy.abilityName} (${psy.name})`;
+      document.getElementById('psyche-ability-desc').textContent = psy.desc;
+      document.getElementById('pc-xp-next').textContent = `/${XP_TABLE[pc.level] || 'MÁX'}`;
+      document.getElementById('current-level-milestone').textContent = `Nível ${pc.level}: ${LEVEL_MILESTONES[pc.level]}`;
+
+      // Preview do próximo nível
+      const inc = computeCurrentLevelUpIncrement();
+      document.getElementById('next-lvl-preview').textContent = `+${inc.pfGain} PF | +${inc.pdGain} PD | +${inc.llGain} LL`;
+
+      // Soma Acumulada Progressiva de PF, PD e LL
+      const totalPf = pc.levelHistory.reduce((acc, s) => acc + (Number(s.pfGain) || 0), 0);
+      const totalPd = pc.levelHistory.reduce((acc, s) => acc + (Number(s.pdGain) || 0), 0);
+      const imuneLoucuraBonus = (pc.generalAbilities['imune_loucura'] || 0) > 0 ? pc.level : 0;
+      const totalLl = pc.levelHistory.reduce((acc, s) => acc + (Number(s.llGain) || 0), 0) + imuneLoucuraBonus;
+
+      document.getElementById('max-pf').textContent = totalPf;
+      document.getElementById('max-pd').textContent = totalPd;
+      document.getElementById('max-ll').textContent = totalLl;
+
+      // Pontos de Morte (PM) = Alma + floor(Corpo / 2) + Robusto
+      const robustoBonus = pc.specs['robusto'] || 0;
+      const maxPm = alma + Math.floor(corpo / 2) + robustoBonus;
+      document.getElementById('max-pm').textContent = maxPm;
+      if (pc.currPm > maxPm) pc.currPm = maxPm;
+      document.getElementById('curr-pm').textContent = pc.currPm;
+
+      // Defesa Física = 2 + Corpo + Físico + Reflexos + Armaduras + Combate Defensivo
+      let armorDef = 0;
+      pc.inventory.forEach(entry => {
+        if (entry.kind === 'armor' && entry.equipped) {
+          const arm = ARMORS_DATA.find(a => a.id === entry.id);
+          if (arm) armorDef += arm.def;
+        }
+      });
+      const combDefCount = pc.generalAbilities['combate_defensivo'] || 0;
+      const combDefBonus = combDefCount >= 2 ? (1 + corpo) : (combDefCount === 1 ? 1 : 0);
+      const def = 2 + corpo + fisico + reflexos + armorDef + combDefBonus;
+      document.getElementById('stat-def').textContent = def;
+
+      // Deslocamento = 3 + Corpo + Reflexos (+ Mente se Coordenação Otimizada)
+      const coordBonus = (pc.generalAbilities['coordenacao_otimizada'] || 0) > 0 ? mente : 0;
+      const speed = 3 + corpo + reflexos + coordBonus;
+      const squares = Math.floor(speed / 1.5);
+      document.getElementById('stat-speed').textContent = `${speed}m`;
+      document.getElementById('stat-speed-sub').textContent = `${squares} quad. (1,5m)`;
+
+      // Carga / Inventário = floor(Nível/2) + Corpo + Físico (+ Mente se Inventor + 2 por Mochila)
+      const inventorBonus = (pc.generalAbilities['inventor'] || 0) > 0 ? mente : 0;
+      const mochilaCount = pc.inventory.filter(i => i.kind === 'item' && i.id === 'mochila').length;
+      const maxWeight = Math.floor(pc.level / 2) + corpo + fisico + inventorBonus + (mochilaCount * 2);
+      const currWeight = pc.inventory.reduce((acc, entry) => {
+        const ref = entry.kind === 'weapon' ? WEAPONS_DATA.find(w => w.id === entry.id)
+          : entry.kind === 'armor' ? ARMORS_DATA.find(a => a.id === entry.id)
+          : ITEMS_DATA.find(i => i.id === entry.id);
+        return acc + (ref ? ref.weight : 0);
+      }, 0);
+      document.getElementById('stat-weight').textContent = `${currWeight} / ${maxWeight}`;
+      document.getElementById('inv-summary-badge').textContent = `Peso: ${currWeight} / ${maxWeight}`;
+
+      // Teto de Gasto de PF/PD por Rodada = 4 + Mente + Corpo
+      const roundLimit = 4 + mente + corpo;
+      document.getElementById('round-limit').textContent = roundLimit;
+      document.getElementById('round-spent').textContent = pc.roundSpent;
+
+      // Passos de Atributos (Inicial = 2 + 1 se algum d4; +2 nos níveis 4, 9, 14, 19)
+      const attrLevelUps = [4, 9, 14, 19].filter(l => pc.level >= l).length * 2;
+      const d4Count = Object.values(pc.attrs).filter(v => Number(v) === 4).length;
+      const availAttrSteps = 2 + Math.min(1, d4Count) + attrLevelUps;
+      const spentAttrSteps = Object.values(pc.attrs).reduce((acc, die) => {
+        const s = DICE_STEPS.find(d => d.die === Number(die));
+        return acc + Math.max(0, (s ? s.val : 1) - 1);
+      }, 0);
+      const attrBadge = document.getElementById('attr-points-badge');
+      attrBadge.textContent = `Passos: ${spentAttrSteps} / ${availAttrSteps}`;
+      attrBadge.className = spentAttrSteps > availAttrSteps
+        ? 'text-[11px] font-mono px-2.5 py-1 rounded-full bg-crimson-950 border border-crimson-500 text-crimson-300 font-bold'
+        : 'text-[11px] font-mono px-2.5 py-1 rounded-full bg-abyss-900 border border-soul-400/40 text-soul-300';
+
+      // Pontos de Perícia: 2 + Mente + Novo Treinamento (5, 11, 15, 18) + Estudo Geral + Especializações únicas
+      const skillLevelUps = [5, 11, 15, 18].filter(l => pc.level >= l).length * 2;
+      const estudoGeralCount = pc.generalAbilities['estudo_geral'] || 0;
+      const estudoGeralPts = estudoGeralCount * (2 + mente);
+      const specFreeTrainings = Object.keys(pc.specs).filter(k => (pc.specs[k] || 0) > 0).length;
+      const totalSkillPts = (2 + mente) + skillLevelUps + estudoGeralPts + specFreeTrainings;
+      const spentSkillPts = Object.values(pc.skills).reduce((a, b) => a + (Number(b) || 0), 0);
+
+      const skSpentEl = document.getElementById('sk-spent');
+      skSpentEl.textContent = spentSkillPts;
+      skSpentEl.className = spentSkillPts > totalSkillPts ? 'text-crimson-400 font-extrabold' : 'text-emerald-400 font-bold';
+      document.getElementById('sk-total').textContent = totalSkillPts;
+
+      // Rolagens Insanas UI
+      const insaneProgression = [1, 2, 4, 8, 16];
+      const nextInsaneCost = insaneProgression[Math.min(pc.insaneUses, insaneProgression.length - 1)];
+      document.getElementById('insane-next-cost').textContent = `+${nextInsaneCost}`;
+      document.getElementById('insane-uses-count').textContent = pc.insaneUses;
+      document.getElementById('insane-uses-max').textContent = social;
+      document.getElementById('last-ra-badge').textContent = `Última RA: ${pc.lastRA}`;
+
+      // Relações UI
+      const maxRel = 2 * social;
+      const spentRel = pc.relations.reduce((acc, r) => acc + (Number(r.points) || 0), 0);
+      document.getElementById('rel-max').textContent = maxRel;
+      document.getElementById('rel-spent').textContent = spentRel;
+
+      renderWoundThresholds();
+      updateBars();
+      saveSheet();
+    }
+
+    function updateBars() {
+      pc.currPf = Math.max(0, Number(document.getElementById('curr-pf').value) || 0);
+      pc.currPd = Math.max(0, Number(document.getElementById('curr-pd').value) || 0);
+      pc.currMadness = Math.max(0, Number(document.getElementById('curr-madness').value) || 0);
+
+      const maxPf = Math.max(1, Number(document.getElementById('max-pf').textContent) || 1);
+      const maxPd = Math.max(1, Number(document.getElementById('max-pd').textContent) || 1);
+      const maxLl = Math.max(1, Number(document.getElementById('max-ll').textContent) || 1);
+
+      document.getElementById('bar-pf').style.width = `${Math.min(100, (pc.currPf / maxPf) * 100)}%`;
+      document.getElementById('bar-pd').style.width = `${Math.min(100, (pc.currPd / maxPd) * 100)}%`;
+      document.getElementById('bar-ll').style.width = `${Math.min(100, (pc.currMadness / maxLl) * 100)}%`;
+      saveSheet();
+    }
+
+    function adjustPool(type, delta) {
+      if (type === 'pm') {
+        const maxPm = Number(document.getElementById('max-pm').textContent) || 1;
+        pc.currPm = Math.max(0, Math.min(maxPm, pc.currPm + delta));
+        document.getElementById('curr-pm').textContent = pc.currPm;
+        saveSheet();
+        return;
+      }
+      const el = document.getElementById(`curr-${type}`);
+      const maxId = type === 'madness' ? 'max-ll' : `max-${type}`;
+      const maxVal = Number(document.getElementById(maxId).textContent) || 0;
+      const next = Math.max(0, (Number(el.value) || 0) + delta);
+      el.value = (delta > 0 && type !== 'madness') ? Math.min(maxVal, next) : next;
+      updateBars();
+    }
+
+    function maximizePool(type) {
+      const maxVal = Number(document.getElementById(`max-${type}`).textContent) || 0;
+      document.getElementById(`curr-${type}`).value = maxVal;
+      updateBars();
+    }
+
+    function spendSkillCost(type, cost) {
+      const roundLimit = Number(document.getElementById('round-limit').textContent) || 0;
+      if (pc.roundSpent + cost > roundLimit) {
+        showToast(`Bloqueado pelo Limite de Gasto por Rodada (${pc.roundSpent}/${roundLimit})!`, '🛑');
+        return false;
+      }
+      const curr = type === 'pf' ? pc.currPf : pc.currPd;
+      if (curr < cost) {
+        showToast(`${type.toUpperCase()} insuficientes para ativar a habilidade!`, '⚠️');
+        return false;
+      }
+      pc.roundSpent += cost;
+      document.getElementById('round-spent').textContent = pc.roundSpent;
+      adjustPool(type, -cost);
+      return true;
+    }
+
+    function resetRoundSpend() {
+      pc.roundSpent = 0;
+      document.getElementById('round-spent').textContent = '0';
+      saveSheet();
+      showToast('Nova rodada iniciada! Limite de gasto de habilidades zerado.', '🔄');
+    }
+
+    function usePsycheAbility() {
+      const psy = PSYHCE_DATA[pc.psyche];
+      const totalCost = psy.costPf + psy.costPd;
+      const roundLimit = Number(document.getElementById('round-limit').textContent) || 0;
+      if (pc.roundSpent + totalCost > roundLimit) {
+        showToast(`Limite por rodada excedido (${pc.roundSpent}/${roundLimit})!`, '🛑');
+        return;
+      }
+      if (pc.currPf < psy.costPf || pc.currPd < psy.costPd) {
+        showToast('PF ou PD insuficientes para ativar a Psique!', '⚠️');
+        return;
+      }
+      pc.roundSpent += totalCost;
+      document.getElementById('round-spent').textContent = pc.roundSpent;
+      if (psy.costPf) adjustPool('pf', -psy.costPf);
+      if (psy.costPd) adjustPool('pd', -psy.costPd);
+      const msg = `Psique (${psy.abilityName}) ativada! (-${psy.costPd} PD${psy.costPf ? `, -${psy.costPf} PF` : ''})`;
+      showToast(msg, '⚡');
+      appendRollLog(msg);
+    }
+
+    function shortRest() {
+      const corpoDie = Number(pc.attrs.corpo) || 6;
+      const menteDie = Number(pc.attrs.mente) || 6;
+      const mult = (pc.generalAbilities['recuperacao_acelerada'] || 0) > 0 ? 2 : 1;
+      const recPf = ((Math.floor(Math.random() * 4) + 1) + corpoDie) * mult;
+      const recPd = ((Math.floor(Math.random() * 4) + 1) + menteDie) * mult;
+      adjustPool('pf', recPf);
+      adjustPool('pd', recPd);
+      adjustPool('pm', 1);
+      const msg = `Descanso Curto: +${recPf} PF, +${recPd} PD e +1 PM${mult > 1 ? ' (Recuperação Acelerada)' : ''}.`;
+      showToast(msg, '⛺');
+      appendRollLog(msg);
+    }
+
+    function longRest() {
+      maximizePool('pf');
+      maximizePool('pd');
+      adjustPool('pm', 2);
+      const msg = 'Descanso Longo: PF e PD maximizados, +2 PM recuperados.';
+      showToast(msg, '🛏️');
+      appendRollLog(msg);
+    }
+
+    // =========================================================================
+    // ATRIBUTOS & PERÍCIAS
+    // =========================================================================
+    function renderAttributes() {
+      const container = document.getElementById('attributes-list');
+      const defs = [
+        { key: 'corpo', label: 'Corpo', sub: 'PF/nível, Defesa, Deslocamento, Carga, PM', color: 'text-crimson-400' },
+        { key: 'mente', label: 'Mente', sub: 'PD/nível, Perícias iniciais, Limite por Rodada', color: 'text-sky-300' },
+        { key: 'social', label: 'Social', sub: 'LL/nível, Relações (2×), Máx. Rolagens Insanas', color: 'text-amber-300' },
+        { key: 'alma', label: 'Alma', sub: 'PD/nível, PM, Encarnação, Técnica de Alma', color: 'text-soul-300' }
+      ];
+
+      container.innerHTML = defs.map(d => {
+        const currDie = Number(pc.attrs[d.key]) || 6;
+        const stepObj = DICE_STEPS.find(s => s.die === currDie) || DICE_STEPS[1];
+        const opts = DICE_STEPS.map(s => `<option value="${s.die}" ${s.die === currDie ? 'selected' : ''}>${s.label} (Val ${s.val})</option>`).join('');
+        return `
+          <div class="bg-abyss-900 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm ${d.color}">${d.label}</div>
+              <div class="text-[10px] text-slate-400">${d.sub}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <select onchange="changeAttr('${d.key}', this.value)" class="bg-abyss-800 border border-white/15 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-white">
+                ${opts}
+              </select>
+              <div class="w-8 h-8 rounded-lg bg-abyss-950 border border-white/10 flex flex-col items-center justify-center">
+                <span class="text-[8px] text-slate-500 leading-none">VAL</span>
+                <span class="font-mono font-bold text-xs text-white">${stepObj.val}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeAttr(key, dieStr) {
+      pc.attrs[key] = Number(dieStr);
+      pc.levelHistory[0] = computeLevel1Snapshot();
+      renderAttributes();
+      recalculateAll();
+    }
+
+    function renderSkills() {
+      const grid = document.getElementById('skills-grid');
+      grid.innerHTML = SKILLS_DATA.map(sk => {
+        const rank = pc.skills[sk.id] || 0;
+        const opts = TRAINING_RANKS.map(r => `<option value="${r.rank}" ${r.rank === rank ? 'selected' : ''}>${r.label}</option>`).join('');
+        return `
+          <div class="bg-abyss-900 border ${rank > 0 ? 'border-soul-400/35' : 'border-white/10'} rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-white">${sk.name}</div>
+              <div class="text-[10px] text-slate-400">Base: ${sk.attr}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select onchange="changeSkill('${sk.id}', this.value)" class="bg-abyss-800 border border-white/10 rounded-lg px-2 py-1 text-[11px] font-mono text-white">
+                ${opts}
+              </select>
+              <button onclick="quickRollSkill('${sk.id}')" class="w-7 h-7 rounded-lg bg-abyss-800 hover:bg-soul-600/40 border border-white/10 text-xs flex items-center justify-center" title="Rolar ${sk.name}">
+                🎲
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeSkill(id, rankStr) {
+      pc.skills[id] = Number(rankStr);
+      renderSkills();
+      recalculateAll();
+    }
+
+    function populateRollSelects() {
+      const opts = `<option value="none">Nenhuma (d4)</option>` + SKILLS_DATA.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('roll-sk1').innerHTML = opts;
+      document.getElementById('roll-sk2').innerHTML = opts;
+    }
+
+    function quickRollSkill(skillId) {
+      const sk = SKILLS_DATA.find(s => s.id === skillId);
+      if (!sk) return;
+      const mapAttr = { Corpo: 'corpo', Mente: 'mente', Social: 'social', Alma: 'alma', Varia: 'mente' };
+      document.getElementById('roll-attr').value = mapAttr[sk.attr] || 'corpo';
+      document.getElementById('roll-sk1').value = skillId;
+      document.getElementById('roll-sk2').value = 'none';
+      executeRoll(false);
+    }
+
+    // =========================================================================
+    // MOTOR DE ROLAGEM v4 & ROLAGENS INSANAS (P. 27)
+    // =========================================================================
+    function executeRoll(isInsane) {
+      const social = getAttrVal('social');
+      const insaneProgression = [1, 2, 4, 8, 16];
+      let insaneCostAdded = 0;
+
+      if (isInsane) {
+        if (pc.insaneUses >= social) {
+          showToast(`Limite de Rolagens Insanas na cena atingido (máx. ${social} = Social)!`, '🛑');
+          return;
+        }
+        insaneCostAdded = insaneProgression[Math.min(pc.insaneUses, insaneProgression.length - 1)];
+        pc.insaneUses += 1;
+        adjustPool('madness', insaneCostAdded);
+        document.getElementById('roll-mode').value = 'advantage';
+      }
+
+      const attrKey = document.getElementById('roll-attr').value;
+      const sk1Id = document.getElementById('roll-sk1').value;
+      const sk2Id = document.getElementById('roll-sk2').value;
+      const mode = isInsane ? 'advantage' : document.getElementById('roll-mode').value;
+      const modRaw = document.getElementById('roll-mod').value.trim();
+      const dt = Number(document.getElementById('roll-dt').value) || 0;
+
+      const pool = [];
+      if (attrKey !== 'none') pool.push({ label: attrKey.toUpperCase(), sides: Number(pc.attrs[attrKey]) || 6 });
+      if (sk1Id !== 'none') {
+        const s = SKILLS_DATA.find(x => x.id === sk1Id);
+        pool.push({ label: s.name, sides: TRAINING_RANKS[pc.skills[sk1Id] || 0].die });
+      }
+      if (sk2Id !== 'none') {
+        const s = SKILLS_DATA.find(x => x.id === sk2Id);
+        pool.push({ label: s.name, sides: TRAINING_RANKS[pc.skills[sk2Id] || 0].die });
+      }
+
+      // Suporte a dado bônus no campo modificador (ex: 1d8 ou +2)
+      let flatMod = 0;
+      const bonusDieMatch = modRaw.match(/^([+-]?\d*)d(\d+)$/i);
+      if (bonusDieMatch) {
+        const cnt = Math.max(1, Math.abs(Number(bonusDieMatch[1] || 1)));
+        const sides = Number(bonusDieMatch[2]);
+        for (let i = 0; i < cnt; i++) pool.push({ label: `Bônus`, sides });
+      } else {
+        flatMod = Number(modRaw) || 0;
+      }
+
+      if (pool.length === 0) {
+        showToast('Selecione pelo menos 1 dado para rolar!', '⚠️');
+        return;
+      }
+
+      const results = pool.map(d => ({ ...d, rolled: Math.floor(Math.random() * d.sides) + 1 }));
+      const kept = new Set();
+      let total = 0;
+
+      if (mode === 'advantage') {
+        total = results.reduce((acc, r) => acc + r.rolled, 0);
+        results.forEach((_, i) => kept.add(i));
+      } else if (mode === 'disadvantage') {
+        const asc = results.map((r, i) => ({ ...r, i })).sort((a, b) => a.rolled - b.rolled);
+        asc.slice(0, Math.min(2, asc.length)).forEach(item => {
+          total += item.rolled;
+          kept.add(item.i);
+        });
+      } else {
+        const desc = results.map((r, i) => ({ ...r, i })).sort((a, b) => b.rolled - a.rolled);
+        desc.slice(0, Math.min(2, desc.length)).forEach(item => {
+          total += item.rolled;
+          kept.add(item.i);
+        });
+      }
+
+      total += flatMod;
+      const ra = Math.max(...results.map(r => r.rolled));
+      pc.lastRA = ra;
+      recalculateAll();
+
+      const max8Plus = results.filter(r => r.sides >= 8 && r.rolled === r.sides).length;
+      const allOnes = results.every(r => r.rolled === 1);
+
+      let statusHtml = '';
+      if (max8Plus >= 2) statusHtml += `<span class="px-2 py-0.5 rounded bg-gold-500/20 border border-gold-400 text-gold-300 text-[10px] font-bold">✨ Sucesso Crítico Automático</span>`;
+      else if (allOnes) statusHtml += `<span class="px-2 py-0.5 rounded bg-crimson-950 border border-crimson-500 text-crimson-300 text-[10px] font-bold">💀 Falha Crítica</span>`;
+
+      if (dt > 0 && max8Plus < 2) {
+        if (allOnes || total < dt) {
+          statusHtml += `<span class="px-2 py-0.5 rounded bg-crimson-950 border border-crimson-500/40 text-crimson-300 text-[10px] font-bold">✕ Falhou (DT ${dt})</span>`;
+          if (isInsane) {
+            statusHtml += `<span class="px-2 py-0.5 rounded bg-crimson-900 text-white text-[10px] font-bold">Insana Falhou: -10 PD & Desvantagem!</span>`;
+          }
+        } else {
+          statusHtml += `<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">✓ Sucesso (DT ${dt})</span>`;
+          if (isInsane && (total - dt) < pc.currMadness) {
+            statusHtml += `<span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-500 text-amber-200 text-[10px] font-bold">Margem &lt; Loucura (${pc.currMadness}): -5 PD e -5 PF!</span>`;
+          }
+        }
+      }
+
+      document.getElementById('roll-output').innerHTML = `
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="text-2xl font-mono font-extrabold text-white">${total}</span>
+            <span class="text-[11px] font-mono text-soul-300 bg-soul-950 border border-soul-500/40 px-2 py-0.5 rounded">RA: ${ra}</span>
+            ${isInsane ? `<span class="text-[10px] font-mono bg-fuchsia-950 text-fuchsia-200 border border-fuchsia-500/40 px-2 py-0.5 rounded">+${insaneCostAdded} Loucura</span>` : ''}
+            ${statusHtml}
+          </div>
+          <div class="flex flex-wrap justify-center gap-1.5">
+            ${results.map((r, i) => `
+              <span class="px-2 py-0.5 rounded border font-mono text-[11px] ${
+                kept.has(i) ? 'bg-abyss-800 border-soul-400/50 text-white font-bold' : 'bg-abyss-900 border-white/5 text-slate-600 line-through'
+              }">${r.label}(d${r.sides}): ${r.rolled}</span>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      appendRollLog(`${isInsane ? '👁️ Insana' : '🎲 Teste'}: Total ${total} [RA ${ra}]`);
+    }
+
+    function resetInsaneScene() {
+      pc.insaneUses = 0;
+      recalculateAll();
+      showToast('Contador de Rolagens Insanas da cena zerado.', '👁️');
+    }
+
+    // =========================================================================
+    // ESPECIALIZAÇÕES (53), HABILIDADES GERAIS (36) & ALMA
+    // =========================================================================
+    function changeSpecCount(id, delta) {
+      const next = Math.max(0, (pc.specs[id] || 0) + delta);
+      if (next === 0) delete pc.specs[id];
+      else pc.specs[id] = next;
+      renderSpecsCatalog();
+      recalculateAll();
+    }
+
+    function renderSpecsCatalog() {
+      const q = (document.getElementById('spec-search')?.value || '').toLowerCase().trim();
+      const activeList = document.getElementById('active-specs-list');
+      const entries = Object.entries(pc.specs).filter(([, cnt]) => cnt > 0);
+
+      activeList.innerHTML = entries.length === 0
+        ? `<span class="text-xs text-slate-500 italic">Nenhuma especialização adquirida ainda.</span>`
+        : entries.map(([id, cnt]) => {
+            const s = SPECIALIZATIONS_DATA.find(x => x.id === id);
+            return `<span class="px-2.5 py-1 rounded-lg bg-soul-950 border border-soul-400/50 text-xs text-soul-200 font-semibold">${s.name} (×${cnt})</span>`;
+          }).join('');
+
+      document.getElementById('specs-grid').innerHTML = SPECIALIZATIONS_DATA
+        .filter(s => !q || s.name.toLowerCase().includes(q) || s.ability.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q))
+        .map(s => {
+          const cnt = pc.specs[s.id] || 0;
+          return `
+            <div class="bg-abyss-900 border ${cnt > 0 ? 'border-soul-400/60' : 'border-white/10'} rounded-xl p-3 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-xs text-white">${s.name}</span>
+                  <span class="text-[10px] font-mono text-soul-300 bg-abyss-950 px-2 py-0.5 rounded border border-white/10">+${s.skillLabel}</span>
+                </div>
+                <div class="text-[11px] font-semibold text-crimson-300 mt-1">${s.ability}</div>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${s.desc}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-white/5">
+                <span class="text-[10px] font-mono text-slate-400">Nível adquirido: <strong>${cnt}×</strong></span>
+                <div class="flex items-center gap-1">
+                  <button onclick="changeSpecCount('${s.id}', -1)" class="w-6 h-6 rounded bg-abyss-800 hover:bg-crimson-950 text-xs font-bold text-slate-300">-</button>
+                  <button onclick="changeSpecCount('${s.id}', 1)" class="w-6 h-6 rounded bg-soul-600 hover:bg-soul-500 text-xs font-bold text-white">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function changeGeneralCount(id, delta) {
+      const next = Math.max(0, (pc.generalAbilities[id] || 0) + delta);
+      if (next === 0) delete pc.generalAbilities[id];
+      else pc.generalAbilities[id] = next;
+      renderGeneralCatalog();
+      recalculateAll();
+    }
+
+    function renderGeneralCatalog() {
+      const q = (document.getElementById('gen-search')?.value || '').toLowerCase().trim();
+      document.getElementById('general-grid').innerHTML = GENERAL_ABILITIES_DATA
+        .filter(g => !q || g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q))
+        .map(g => {
+          const cnt = pc.generalAbilities[g.id] || 0;
+          return `
+            <div class="bg-abyss-900 border ${cnt > 0 ? 'border-emerald-400/50' : 'border-white/10'} rounded-xl p-3 flex flex-col justify-between gap-2">
+              <div>
+                <div class="font-bold text-xs text-white">${g.name}</div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-snug">${g.desc}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-white/5">
+                <span class="text-[10px] font-mono text-slate-400">Adquirida: <strong>${cnt}×</strong></span>
+                <div class="flex items-center gap-1">
+                  <button onclick="changeGeneralCount('${g.id}', -1)" class="w-6 h-6 rounded bg-abyss-800 hover:bg-crimson-950 text-xs font-bold text-slate-300">-</button>
+                  <button onclick="changeGeneralCount('${g.id}', 1)" class="w-6 h-6 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function renderSoulSection() {
+      // Radios de Encarnação
+      document.querySelectorAll('input[name="incarnation-type"]').forEach(r => {
+        r.checked = (r.value === pc.incarnationType);
+      });
+
+      // 3 Técnicas de Alma Personalizadas
+      const techGrid = document.getElementById('soul-techniques-grid');
+      const tiers = ['Fraca (1–3 PD)', 'Intermediária (3–5 PD)', 'Forte (5–7 PD)'];
+      techGrid.innerHTML = pc.soulTechniques.map((t, idx) => `
+        <div class="bg-abyss-900 border border-soul-500/35 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase text-soul-300">${tiers[idx]}</span>
+            <div class="flex items-center gap-1 text-[10px] font-mono">
+              <span>Custo PD:</span>
+              <input type="number" min="1" max="10" value="${t.cost}" onchange="updateSoulTech(${idx}, 'cost', this.value)" class="w-10 bg-abyss-950 border border-white/15 rounded px-1 py-0.5 text-center text-white" />
+            </div>
+          </div>
+          <input type="text" value="${t.name}" placeholder="Nome da Técnica ${idx + 1}" oninput="updateSoulTech(${idx}, 'name', this.value)" class="w-full bg-abyss-850 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <textarea rows="2" placeholder="Descrição e efeito..." oninput="updateSoulTech(${idx}, 'desc', this.value)" class="w-full bg-abyss-850 border border-white/10 rounded-lg p-2 text-[11px] text-slate-300">${t.desc}</textarea>
+          <button onclick="useSoulTech(${idx})" class="w-full py-1.5 rounded-lg bg-soul-600 hover:bg-soul-500 text-white text-[11px] font-bold transition">
+            ⚡ Usar Técnica (-${t.cost} PD)
+          </button>
+        </div>
+      `).join('');
+
+      // Catálogo de Habilidades de Alma
+      document.getElementById('soul-abilities-grid').innerHTML = SOUL_ABILITIES_DATA.map(sa => {
+        const learned = (pc.soulAbilities[sa.id] || 0) > 0;
+        return `
+          <div class="bg-abyss-900 border ${learned ? 'border-soul-400/60' : 'border-white/10'} rounded-xl p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-xs text-white">${sa.name}</span>
+                <span class="text-[10px] font-mono bg-sky-950 text-sky-300 px-2 py-0.5 rounded border border-sky-500/30">${sa.cost} PD</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1 leading-snug">${sa.desc}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/5">
+              <button onclick="toggleSoulAbility('${sa.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border ${learned ? 'bg-soul-600/30 border-soul-400 text-soul-200' : 'bg-abyss-800 border-white/10 text-slate-400'}">
+                ${learned ? '✓ Aprendida' : '+ Aprender'}
+              </button>
+              <button onclick="useSoulAbility('${sa.id}')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-bold">
+                ⚡ Usar (-${sa.cost} PD)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onIncarnationChange(val) {
+      pc.incarnationType = val;
+      saveSheet();
+    }
+
+    function activateIncarnation() {
+      if (!spendSkillCost('pd', 10)) return;
+      const alma = getAttrVal('alma');
+      const penaltyNote = pc.level < 20 ? ' (Reduzida em 2 passos antes do Nível 20)' : ' (Plena - Nível 20)';
+      const msg = `ENCARNAÇÃO (${pc.incarnationType.toUpperCase()}) ativada! Duração: ${alma} rodadas${penaltyNote}.`;
+      showToast(msg, '🔥');
+      appendRollLog(msg);
+    }
+
+    function updateSoulTech(idx, field, val) {
+      pc.soulTechniques[idx][field] = field === 'cost' ? Number(val) : val;
+      if (field === 'cost') renderSoulSection();
+      saveSheet();
+    }
+
+    function useSoulTech(idx) {
+      const t = pc.soulTechniques[idx];
+      if (!spendSkillCost('pd', Number(t.cost) || 1)) return;
+      const msg = `Técnica de Alma "${t.name || `Habilidade ${idx + 1}`}" ativada (-${t.cost} PD)!`;
+      showToast(msg, '✨');
+      appendRollLog(msg);
+    }
+
+    function toggleSoulAbility(id) {
+      pc.soulAbilities[id] = pc.soulAbilities[id] ? 0 : 1;
+      renderSoulSection();
+      saveSheet();
+    }
+
+    function useSoulAbility(id) {
+      const sa = SOUL_ABILITIES_DATA.find(x => x.id === id);
+      if (!sa) return;
+      if (!spendSkillCost('pd', sa.cost)) return;
+      const msg = `Habilidade de Alma "${sa.name}" ativada (-${sa.cost} PD)!`;
+      showToast(msg, '🔮');
+      appendRollLog(msg);
+    }
+
+    // =========================================================================
+    // ARSENAL, PROTEÇÕES & INVENTÁRIO
+    // =========================================================================
+    function addToInventory(kind, id) {
+      pc.inventory.push({ uid: 'inv_' + Date.now() + Math.random(), kind, id, equipped: kind === 'armor' });
+      renderArsenalSection();
+      recalculateAll();
+      showToast('Item adicionado ao inventário!', '🎒');
+    }
+
+    function removeFromInventory(uid) {
+      pc.inventory = pc.inventory.filter(i => i.uid !== uid);
+      renderArsenalSection();
+      recalculateAll();
+    }
+
+    function toggleEquipArmor(uid) {
+      const target = pc.inventory.find(i => i.uid === uid);
+      if (!target) return;
+      target.equipped = !target.equipped;
+      renderArsenalSection();
+      recalculateAll();
+    }
+
+    function rollWeaponDamage(weaponId) {
+      const w = WEAPONS_DATA.find(x => x.id === weaponId);
+      if (!w) return;
+      const match = w.dice.match(/^(\d+)d(\d+)$/i);
+      const cnt = Number(match[1]);
+      const sides = Number(match[2]);
+      let sum = 0;
+      const rolls = [];
+      for (let i = 0; i < cnt; i++) {
+        const r = Math.floor(Math.random() * sides) + 1;
+        rolls.push(r);
+        sum += r;
+      }
+      const anatBonus = (pc.generalAbilities['conhecimento_anatomico'] || 0) > 0 ? getAttrVal('mente') : 0;
+      const total = sum + pc.lastRA + anatBonus;
+      const msg = `${w.name}: [${rolls.join('+')}] + RA(${pc.lastRA})${anatBonus ? ` + Mente(${anatBonus})` : ''} = ${total} dano (${w.type})`;
+      showToast(msg, '⚔️');
+      appendRollLog(msg);
+    }
+
+    function renderArsenalSection() {
+      const eqList = document.getElementById('equipped-items-list');
+      if (pc.inventory.length === 0) {
+        eqList.innerHTML = `<div class="col-span-full text-xs text-slate-500 italic bg-abyss-900/60 border border-white/5 rounded-xl p-4 text-center">Inventário vazio. Adicione armas, proteções ou itens abaixo.</div>`;
+      } else {
+        eqList.innerHTML = pc.inventory.map(entry => {
+          if (entry.kind === 'weapon') {
+            const w = WEAPONS_DATA.find(x => x.id === entry.id);
+            return `
+              <div class="bg-abyss-900 border border-crimson-500/35 rounded-xl p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-xs text-white">${w.name} <span class="font-mono text-crimson-400">(${w.dice} + RA)</span></div>
+                  <div class="text-[10px] text-slate-400">${w.type} • Alcance ${w.range} • Peso ${w.weight}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="rollWeaponDamage('${w.id}')" class="px-2.5 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-500 text-white text-[11px] font-bold">
+                    🎲 Dano (+RA ${pc.lastRA})
+                  </button>
+                  <button onclick="removeFromInventory('${entry.uid}')" class="text-slate-500 hover:text-crimson-400 px-1">✕</button>
+                </div>
+              </div>
+            `;
+          }
+          if (entry.kind === 'armor') {
+            const a = ARMORS_DATA.find(x => x.id === entry.id);
+            return `
+              <div class="bg-abyss-900 border ${entry.equipped ? 'border-sky-400/50' : 'border-white/10'} rounded-xl p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-xs text-white">${a.name} <span class="font-mono text-sky-300">(+${a.def} Def)</span></div>
+                  <div class="text-[10px] text-slate-400">${a.note} • Peso ${a.weight}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="toggleEquipArmor('${entry.uid}')" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${entry.equipped ? 'bg-sky-600/30 border-sky-400 text-sky-200' : 'bg-abyss-800 border-white/10 text-slate-400'}">
+                    ${entry.equipped ? 'Equipada' : 'Equipar'}
+                  </button>
+                  <button onclick="removeFromInventory('${entry.uid}')" class="text-slate-500 hover:text-crimson-400 px-1">✕</button>
+                </div>
+              </div>
+            `;
+          }
+          const it = ITEMS_DATA.find(x => x.id === entry.id);
+          return `
+            <div class="bg-abyss-900 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-xs text-white">${it.name} <span class="text-[10px] font-mono text-slate-400">(Peso ${it.weight})</span></div>
+                <div class="text-[10px] text-slate-400">${it.desc}</div>
+              </div>
+              <button onclick="removeFromInventory('${entry.uid}')" class="text-slate-500 hover:text-crimson-400 px-1 shrink-0">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('weapons-catalog-grid').innerHTML = WEAPONS_DATA.map(w => `
+        <div class="bg-abyss-900 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-xs text-white">${w.name}</div>
+            <div class="text-[10px] font-mono text-crimson-300">${w.dice}+RA • ${w.type}</div>
+            <div class="text-[9px] text-slate-500">${w.range} • Peso ${w.weight}</div>
+          </div>
+          <button onclick="addToInventory('weapon', '${w.id}')" class="px-2 py-1 rounded bg-abyss-800 hover:bg-crimson-950 border border-white/10 text-[10px] font-bold text-slate-200">+</button>
+        </div>
+      `).join('');
+
+      document.getElementById('armors-catalog-list').innerHTML = ARMORS_DATA.map(a => `
+        <div class="bg-abyss-900 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-xs text-white">${a.name} (+${a.def} Def)</div>
+            <div class="text-[10px] text-slate-400">${a.note} • Peso ${a.weight}</div>
+          </div>
+          <button onclick="addToInventory('armor', '${a.id}')" class="px-2 py-1 rounded bg-abyss-800 hover:bg-sky-950 border border-white/10 text-[10px] font-bold text-slate-200">+</button>
+        </div>
+      `).join('');
+
+      document.getElementById('items-catalog-grid').innerHTML = ITEMS_DATA.map(it => `
+        <div class="bg-abyss-900 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-xs text-white">${it.name} <span class="text-[10px] font-mono text-slate-400">(Peso ${it.weight})</span></div>
+            <div class="text-[10px] text-slate-400 leading-snug">${it.desc}</div>
+          </div>
+          <button onclick="addToInventory('item', '${it.id}')" class="px-2 py-1 rounded bg-abyss-800 hover:bg-emerald-950 border border-white/10 text-[10px] font-bold text-slate-200 shrink-0">+</button>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // FERIMENTOS PERMANENTES & CONDIÇÕES (PP. 36-38)
+    // =========================================================================
+    function renderWoundThresholds() {
+      const corpo = getAttrVal('corpo');
+      const maxPf = Number(document.getElementById('max-pf').textContent) || 21;
+      const tLow = 5 + (2 * corpo);
+      const tMed = 10 + (3 * corpo);
+      const tHigh = 20 + (4 * corpo);
+
+      document.getElementById('wound-thresholds-grid').innerHTML = `
+        <div class="bg-abyss-950 border border-white/10 rounded-xl p-2.5">
+          <div class="font-bold text-amber-300">Baixa: ≥ ${tLow} dano</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">-1 em todos os testes na cena. ${pc.level >= 15 ? '<strong class="text-emerald-400">(IMUNE Nv.15+)</strong>' : 'Imune no Nv.15+'}</div>
+        </div>
+        <div class="bg-abyss-950 border border-white/10 rounded-xl p-2.5">
+          <div class="font-bold text-orange-400">Média: ≥ ${tMed} dano</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Desvantagem com a parte ferida. ${pc.level >= 20 ? '<strong class="text-emerald-400">(IMUNE Nv.20)</strong>' : 'Imune no Nv.20'}</div>
+        </div>
+        <div class="bg-abyss-950 border border-white/10 rounded-xl p-2.5">
+          <div class="font-bold text-crimson-400">Alta: ≥ ${tHigh} dano</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Dado de Corpo cai em 2 passos para a parte perdida.</div>
+        </div>
+        <div class="bg-abyss-950 border border-crimson-500/40 rounded-xl p-2.5">
+          <div class="font-bold text-rose-400">Letal: ≥ ${maxPf} dano (PF Total)</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">O personagem morre instantaneamente.</div>
+        </div>
+      `;
+    }
+
+    function checkPermanentWound() {
+      const dmg = Number(document.getElementById('wound-dmg-input').value) || 0;
+      const corpo = getAttrVal('corpo');
+      const maxPf = Number(document.getElementById('max-pf').textContent) || 21;
+      const tLow = 5 + (2 * corpo);
+      const tMed = 10 + (3 * corpo);
+      const tHigh = 20 + (4 * corpo);
+
+      if (dmg >= maxPf) showToast(`Dano ${dmg}: FERIMENTO LETAL! O personagem morre!`, '💀');
+      else if (dmg >= tHigh) showToast(`Dano ${dmg}: Ferimento de Gravidade ALTA (-2 passos em Corpo)!`, '🩸');
+      else if (dmg >= tMed) showToast(pc.level >= 20 ? 'Imune a Gravidade Média (Nível 20)!' : `Dano ${dmg}: Ferimento de Gravidade MÉDIA!`, '🩸');
+      else if (dmg >= tLow) showToast(pc.level >= 15 ? 'Imune a Gravidade Baixa (Nível 15+)!' : `Dano ${dmg}: Ferimento de Gravidade BAIXA (-1 na cena)!`, '🩸');
+      else showToast(`Dano ${dmg} não causou ferimento permanente (mínimo ${tLow}).`, '🛡️');
+    }
+
+    function addPermanentWoundRecord() {
+      const input = document.getElementById('custom-wound-input');
+      const text = input.value.trim();
+      if (!text) return;
+      pc.permanentWounds.push(text);
+      input.value = '';
+      renderWoundsAndConditions();
+      saveSheet();
+    }
+
+    function removePermanentWoundRecord(idx) {
+      pc.permanentWounds.splice(idx, 1);
+      renderWoundsAndConditions();
+      saveSheet();
+    }
+
+    function renderWoundsAndConditions() {
+      const wList = document.getElementById('permanent-wounds-list');
+      wList.innerHTML = pc.permanentWounds.length === 0
+        ? `<div class="text-[11px] text-slate-500 italic">Nenhum ferimento permanente registrado.</div>`
+        : pc.permanentWounds.map((w, idx) => `
+            <div class="flex items-center justify-between bg-crimson-950/40 border border-crimson-500/30 rounded-lg px-3 py-1.5 text-xs text-crimson-200">
+              <span>🩸 ${w}</span>
+              <button onclick="removePermanentWoundRecord(${idx})" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+          `).join('');
+
+      document.getElementById('conditions-grid').innerHTML = CONDITIONS_DATA.map(c => {
+        const active = !!pc.conditions[c.id];
+        return `
+          <button onclick="toggleCondition('${c.id}')" class="text-left p-3 rounded-xl border transition ${
+            active
+              ? 'bg-crimson-950/60 border-crimson-500 text-white'
+              : 'bg-abyss-900 border-white/10 text-slate-400 hover:text-slate-200'
+          }">
+            <div class="font-bold text-xs ${active ? 'text-crimson-300' : 'text-slate-200'}">${active ? '● ' : ''}${c.name}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">${c.desc}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleCondition(id) {
+      pc.conditions[id] = !pc.conditions[id];
+      renderWoundsAndConditions();
+      saveSheet();
+    }
+
+    function clearConditions() {
+      pc.conditions = {};
+      renderWoundsAndConditions();
+      saveSheet();
+    }
+
+    // =========================================================================
+    // RELAÇÕES (P. 49) & INVESTIGAÇÃO (P. 48)
+    // =========================================================================
+    const RELATION_DICE = { 1: 6, 2: 8, 3: 10, 4: 12, 5: 20 };
+
+    function addRelation() {
+      const name = document.getElementById('rel-target-name').value.trim();
+      const type = document.getElementById('rel-type').value;
+      const points = Math.max(1, Math.min(5, Number(document.getElementById('rel-points').value) || 1));
+      if (!name) {
+        showToast('Informe o nome do personagem ou NPC!', '⚠️');
+        return;
+      }
+      pc.relations.push({ id: 'rel_' + Date.now(), name, type, points });
+      document.getElementById('rel-target-name').value = '';
+      renderRelations();
+      recalculateAll();
+    }
+
+    function useRelationPoint(id) {
+      const rel = pc.relations.find(r => r.id === id);
+      if (!rel || rel.points <= 0) return;
+      const sides = RELATION_DICE[rel.points] || 6;
+      const roll = Math.floor(Math.random() * sides) + 1;
+      rel.points -= 1;
+      if (rel.points === 0) pc.relations = pc.relations.filter(r => r.id !== id);
+      renderRelations();
+      recalculateAll();
+      const msg = `Vínculo com ${rel.name} usado: +${roll} (1d${sides}) • Pontos restantes: ${rel.points}`;
+      showToast(msg, '🤝');
+      appendRollLog(msg);
+    }
+
+    function triggerRelationDeath(id) {
+      const rel = pc.relations.find(r => r.id === id);
+      if (!rel) return;
+      const sides = RELATION_DICE[rel.points] || 6;
+      const roll = Math.floor(Math.random() * sides) + 1;
+      const pdLoss = roll * 2;
+      adjustPool('pd', -pdLoss);
+      pc.relations = pc.relations.filter(r => r.id !== id);
+      renderRelations();
+      recalculateAll();
+      const msg = `Trauma! ${rel.name} morreu: perda de ${pdLoss} PD (2 × ${roll} no d${sides})!`;
+      showToast(msg, '💔');
+      appendRollLog(msg);
+    }
+
+    function removeRelation(id) {
+      pc.relations = pc.relations.filter(r => r.id !== id);
+      renderRelations();
+      recalculateAll();
+    }
+
+    function renderRelations() {
+      const list = document.getElementById('relations-list');
+      if (pc.relations.length === 0) {
+        list.innerHTML = `<div class="col-span-full text-xs text-slate-500 italic">Nenhum vínculo registrado.</div>`;
+        return;
+      }
+      list.innerHTML = pc.relations.map(r => {
+        const sides = RELATION_DICE[r.points] || 6;
+        const isPos = r.type === 'positive';
+        return `
+          <div class="bg-abyss-900 border ${isPos ? 'border-emerald-500/35' : 'border-crimson-500/35'} rounded-xl p-3 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="font-bold text-xs text-white">${r.name}</span>
+                <span class="ml-1.5 text-[10px] font-mono px-2 py-0.5 rounded ${isPos ? 'bg-emerald-950 text-emerald-300' : 'bg-crimson-950 text-crimson-300'}">
+                  ${isPos ? 'Positiva' : 'Negativa'} • ${r.points} pt(s) (+1d${sides})
+                </span>
+              </div>
+              <button onclick="removeRelation('${r.id}')" class="text-slate-500 hover:text-white text-xs">✕</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
+              <button onclick="useRelationPoint('${r.id}')" class="px-2.5 py-1 rounded bg-soul-600/30 hover:bg-soul-600/50 border border-soul-400/40 text-[10px] font-bold text-soul-200">
+                🎲 Usar Bônus (+1d${sides})
+              </button>
+              <button onclick="triggerRelationDeath('${r.id}')" class="px-2.5 py-1 rounded bg-crimson-950 hover:bg-crimson-900 border border-crimson-500/40 text-[10px] font-bold text-crimson-300">
+                💔 Morte do Vínculo (-2×1d${sides} PD)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function rollSearchClues() {
+      const mSides = Number(pc.attrs.mente) || 6;
+      const pSides = TRAINING_RANKS[pc.skills.percepcao || 0].die;
+      const sSides = TRAINING_RANKS[pc.skills.pesquisar || 0].die;
+      const r1 = Math.floor(Math.random() * mSides) + 1;
+      const r2 = Math.floor(Math.random() * pSides) + 1;
+      const r3 = Math.floor(Math.random() * sSides) + 1;
+      const sorted = [r1, r2, r3].sort((a, b) => b - a);
+      const total = sorted[0] + sorted[1];
+      const clues = Math.floor(total / 2) - 10;
+
+      let resultText = `Dados: Mente(d${mSides})=${r1}, Percepção(d${pSides})=${r2}, Pesquisar(d${sSides})=${r3} → Teste = <strong>${total}</strong>. `;
+      if (clues <= 0) {
+        adjustPool('pd', -1);
+        resultText += `<span class="text-crimson-400 font-bold">0 pistas encontradas! Você perde 1 PD pela frustração.</span>`;
+      } else {
+        resultText += `<span class="text-emerald-400 font-bold">${clues} pista(s) encontrada(s)!</span>`;
+      }
+      document.getElementById('clues-output').innerHTML = resultText;
+      appendRollLog(`Procurar Pistas: Teste ${total} → ${Math.max(0, clues)} pista(s)`);
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO, LOG & PERSISTÊNCIA LOCALSTORAGE
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.getElementById(`tab-btn-${tabId}`).classList.add('tab-active');
+    }
+
+    function appendRollLog(text) {
+      const log = document.getElementById('roll-log');
+      if (log.querySelector('.italic')) log.innerHTML = '';
+      const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const div = document.createElement('div');
+      div.className = 'border-b border-white/5 pb-1';
+      div.innerHTML = `<span class="text-slate-500">[${time}]</span> ${text}`;
+      log.prepend(div);
+    }
+
+    function clearRollLog() {
+      document.getElementById('roll-log').innerHTML = `<div class="text-slate-600 italic">Log limpo...</div>`;
+    }
+
+    function saveSheet() {
+      pc.name = document.getElementById('pc-name').value;
+      pc.xp = Number(document.getElementById('pc-xp').value) || 0;
+      try {
+        localStorage.setItem('soulless_v4_player_sheet', JSON.stringify(pc));
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    function loadSheet() {
+      try {
+        const raw = localStorage.getItem('soulless_v4_player_sheet');
+        if (raw) {
+          pc = { ...createDefaultCharacter(), ...JSON.parse(raw) };
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    function syncTopInputs() {
+      document.getElementById('pc-name').value = pc.name || '';
+      document.getElementById('pc-psyche').value = pc.psyche || 'instintivo';
+      document.getElementById('pc-level').value = pc.level || 1;
+      document.getElementById('pc-xp').value = pc.xp || 0;
+      document.getElementById('curr-pf').value = pc.currPf ?? 21;
+      document.getElementById('curr-pd').value = pc.currPd ?? 13;
+      document.getElementById('curr-madness').value = pc.currMadness ?? 0;
+    }
+
+    function exportCharacterJSON() {
+      saveSheet();
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(pc, null, 2));
+      const a = document.createElement('a');
+      const slug = (pc.name || 'personagem').toLowerCase().replace(/\s+/g, '_');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `soulless_v4_ficha_${slug}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Ficha exportada em JSON!', '💾');
+    }
+
+    function importCharacterJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          pc = { ...createDefaultCharacter(), ...parsed };
+          syncTopInputs();
+          renderAttributes();
+          renderSkills();
+          renderSpecsCatalog();
+          renderGeneralCatalog();
+          renderSoulSection();
+          renderArsenalSection();
+          renderWoundsAndConditions();
+          renderRelations();
+          recalculateAll();
+          showToast('Ficha importada com sucesso!', '📂');
+        } catch (err) {
+          showToast('Arquivo JSON inválido.', '❌');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    let resetConfirm = false;
+    function resetCharacterSheet() {
+      if (!resetConfirm) {
+        resetConfirm = true;
+        showToast('Clique novamente em Resetar para apagar a ficha atual.', '⚠️');
+        setTimeout(() => { resetConfirm = false; }, 4000);
+        return;
+      }
+      pc = createDefaultCharacter();
+      syncTopInputs();
+      renderAttributes();
+      renderSkills();
+      renderSpecsCatalog();
+      renderGeneralCatalog();
+      renderSoulSection();
+      renderArsenalSection();
+      renderWoundsAndConditions();
+      renderRelations();
+      recalculateAll();
+      maximizePool('pf');
+      maximizePool('pd');
+      showToast('Ficha resetada para o Nível 1!', '🕯️');
+    }
+
+    let toastTimer;
+    function showToast(msg, icon = '🕯️') {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      el.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('translate-y-24', 'opacity-0');
+      }, 4200);
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
